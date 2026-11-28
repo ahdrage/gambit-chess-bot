@@ -1,0 +1,192 @@
+# Chess model research log
+
+Goal: train our own chess model from public game data, continuously improve it, and track progress.
+Style target: **aggressive, gambit-leaning, risk-taking**.
+
+## Ground rules
+- Clean-room: no reading the source code of any open-source chess engine. Design comes from general ML
+  and chess knowledge. `python-chess` is used only as a rules library (move generation, PGN parsing).
+- Training data: human games only (Lichess Elite Database, Lichess monthly dumps). No engine evaluations
+  as labels.
+- Compute budget: 70% of the 406.89 compute units on 2026-11-28 = **284.8 units**; guard stops project
+  sessions (`cx-*`) when the balance reaches **122.1**.
+
+## Hardware (measured 2026-11-28)
+| GPU | units/h | 6M model | 38M model | positions per unit (6M) |
+|---|---|---|---|---|
+| T4 | ~1.2 | – | – | – |
+| L4 (24 GB, 12 vCPU) | 2.33 | 5.5k pos/s | 1.6k pos/s | 8.4M |
+| A100 40 GB (12 vCPU, 83 GB RAM) | 8.16 | 26k pos/s | 7.8k pos/s | 11.5M |
+| H100 | not available on this account | | | |
+
+A100 is cheaper per position trained, so training runs use A100.
+
+## Data
+- Lichess per-IP download cap is ~10 MB/s (also from Colab), so full monthly dumps (30 GB) are slow.
+- Lichess Elite Database (2400+ vs 2200+, no bullet): ~280k games/month, ~22M positions/month, 80 MB zip.
+  Used as the core dataset: 24 months, 2023-12 → 2025-11, processed on the training VM.
+- Lichess monthly dumps 2026-09/10, filtered locally (blitz+, both ≥2000, or gambit opening with both ≥1800):
+  gambit-rich second source, uploaded later.
+- Eval: 3,878 Lichess puzzles stratified over ratings 600–3000 (`data/puzzles_eval.json`).
+
+## Design
+- Input: 64 square tokens from the side-to-move's view (board mirrored for black), plus castling rights,
+  en passant file and halfmove clock.
+- Network: pre-LN transformer over squares. Policy = bilinear attention from-square × to-square (4096)
+  + 72 underpromotion logits. Value = win/draw/loss.
+- Style is built into training: policy loss is weighted by outcome (win 1.0, draw 0.6, loss 0.4), by mover
+  rating, ×1.5 for gambit openings (first 20 moves), ×2 for material sacrifices in games the sacrificer
+  didn't lose. Value head stays unweighted, so it remains calibrated; risk appetite is applied in search
+  (draw contempt, lower penalty on losses).
+- Metrics: validation move-prediction accuracy, value loss, **puzzle Elo** (puzzle rating solved 50% of
+  the time with the model's move choice alone, no search), and later match results and style stats.
+
+## Plan (budget 284.8 units ≈ 35 A100-hours)
+1. **r1-small** (~8 units): pipeline check and baseline curve, small model, 82M positions.
+2. **Ablations** (~8 units): three 24.6M-position runs with identical schedules. a-base (style weights),
+   a-plain (no style weights: what does the style cost in puzzle strength?), a-bias (style + learned
+   attention bias per square pair, giving the net the board's geometry directly).
+3. **Matches** (~5 units): search vs no search, aggressive vs neutral search utility, styled vs plain
+   model. Measures strength (Elo difference) and style (sacrifices, early material deficits, draws).
+4. **r2-main** (~150 units): the best configuration at 38M+ parameters for ~450M positions.
+5. **Gambit fine-tune + final matches** (~40 units): fine-tune on gambit-rich Lichess games, compare
+   style and strength, keep the best. ~30 units reserve.
+
+## Runs
+| run | model | data | positions | puzzle Elo | val top-1 | notes |
+|---|---|---|---|---|---|---|
+| r1-small | d256 L8 (6.3M) | Elite | 82M | 1,725 | 55.8% | baseline, 40k steps, lr 8e-4 cosine |
+| a-base | d256 L8 | Elite | 24.6M | 1,460 | 52.0% | ablation reference, style weights on |
+| a-plain | d256 L8 | Elite | 24.6M | 1,445 | 52.5% | style weights off |
+| a-bias | d256 L8 + attn bias | Elite | 24.6M | **1,485** | 52.2% | style on + learned square-pair attention bias; led at all 4 evals |
+| r2-main | d512 L12 + attn bias (38M) | Elite | 236M (shortened) | **1,975** | **58.8%** | half-strength style weights (draw 0.8, loss 0.6, gambit 1.2, sac 1.3); cool-down 150k→230k |
+| ft-gambit | r2 final, fine-tuned | 217M gambit-rich Lichess + 4 Elite months | 61M | | | full style weights (draw 0.6, loss 0.4, gambit 2.0, sac 2.5), lr 1e-4 → 2e-5; in progress |
+
+## r1-small vs Stockfish 16 (opponent only, UCI_LimitStrength, 0.1 s/move, 100 games per rung)
+| r1 setting | opponent | score | Elo diff (95% CI) | draws | games won by mate |
+|---|---|---|---|---|---|
+| no search | SF 1320 | 87.5% | +338 (+260, +456) | 9% | 83% |
+| no search | SF 1700 | 66.5% | +119 (+62, +182) | 29% | 52% |
+| no search | SF 2100 | 42.0% | −56 (−116, +1) | 28% | 28% |
+| 96 sims, aggressive | SF 1700 | 99.5% | +919 | 1% | 99% |
+| 96 sims, aggressive | SF 2100 | 92.0% | +424 (+337, +578) | 8% | 88% |
+| 96 sims, aggressive | SF 2500 | 67.5% | +126 (+74, +186) | 37% | 49% |
+
+Reading: instinct alone ≈ 2,050 on the UCI_Elo scale; with a small 96-simulation search ≈ 2,600. The implied
+rating rises with the rung (limiter calibrated for longer games), so the rung nearest 50% is the estimate.
+Sacrifice counts against weakened Stockfish mostly count its blunders; compare style only between our own settings.
+
+## Ablation findings (2026-11-28)
+- **Attention bias**: +25 to +40 puzzle Elo at every eval for ~2% throughput. Adopted.
+- **Style weights do change play** (styled a-base vs plain a-plain, same search, 200 games each):
+
+| search | styled score | Elo (95% CI) | sacrifices/game styled vs plain | early deficit styled vs plain |
+|---|---|---|---|---|
+| none | 41.5% | −59 (−96, −23) | 0.76 vs 0.47 | 31% vs 25% |
+| 64 sims | 43.2% | −47 (−84, −10) | 0.75 vs 0.56 | 31.5% vs 28% |
+
+  Full-strength style costs ~50 Elo while puzzle Elo is unchanged: the risk shows in games, not tactics.
+  Decision: r2 trains with half-strength style weights; aggression is then dialled with cheap style fine-tunes
+  (gambit-rich Lichess games, sacrifice weighting) and the search utility, each measured in matches.
+- **Search utility alone** (aggressive vs neutral, same r1 net): +27 (−20, +76), early deficits 34% vs 28%.
+  Free style, no measurable cost.
+
+## r2-main progress
+| step | positions | puzzle Elo | val top-1 | value CE |
+|---|---|---|---|---|
+| 15k | 15M | 1,380 | 49.0% | 0.904 |
+| 30k | 31M | 1,510 | 52.3% | 0.887 |
+| 45k | 46M | 1,620 | 53.7% | 0.878 |
+| 60k | 61M | 1,720 | 54.5% | 0.873 |
+| 75k | 77M | 1,710 | 54.9% | 0.874 |
+| 90k | 92M | 1,715 | 54.8% | 0.874 |
+| 105k | 108M | 1,795 | 55.4% | 0.868 |
+| 120k | 123M | 1,760 | 55.7% | 0.868 |
+| 135k | 138M | 1,805 | 56.2% | 0.861 |
+| 150k | 154M | 1,840 | 56.1% | 0.865 |
+| 165k (cool-down) | 169M | 1,845 | 56.6% | 0.863 |
+| 180k | 184M | 1,865 | 56.8% | 0.858 |
+| 195k | 200M | 1,910 | 57.5% | 0.852 |
+| 210k | 215M | 1,955 | 58.3% | 0.849 |
+| 225k | 230M | 1,965 | 58.7% | 0.844 |
+| **230k (final)** | 236M | **1,975** | **58.8%** | 0.844 |
+
+The cool-down (lr 3.0e-4 → 2e-5 over 80k steps) added +135 puzzle Elo and +2.7 points of top-1, more than the previous
+75k steps at high lr (+120 from 75k to 150k). Finished 2026-11-28 21:15 UTC.
+
+At 61M positions r2 already matches r1-small's final puzzle Elo (r1 needed 82M), and the curve is still rising ~100 per 15k steps.
+Throughput ~8.2k pos/s on the A100, so the full 440k steps take ~15 h (ETA ~04:00 UTC 2026-11-29).
+
+r2 @ 60k vs Stockfish 16 (50 openings × both colours):
+| r2 setting | opponent | score | Elo diff (95% CI) | draws | sacrifices/game |
+|---|---|---|---|---|---|
+| no search | SF 2100 | 39.0% | −78 (−139, −21) | 28% | 0.75 |
+| no search | SF 2500 | 23.0% | −210 (−279, −153) | 30% | 1.14 |
+| 96 sims, aggressive | SF 2500 | 65.5% | +111 (+57, +172) | 33% | 0.71 |
+| 96 sims, aggressive | SF 2900 | 23.5% | −205 (−259, −159) | 45% | 1.25 |
+| aggressive vs neutral search (same net) | – | 52.0% | +14 (−38, +66) | 42% | 0.70 vs 0.94 |
+
+At 60k r2 plays at r1-small's level both with and without search (≈2,050 instinct, ≈2,600 with 96 sims); the bigger net
+has not turned its lower loss into game strength yet. Step 75k: puzzle Elo 1,710 (flat), top-1 54.9% (still rising).
+
+r2 @ 120k vs Stockfish 16 (same setup):
+| r2 setting | opponent | score | Elo diff (95% CI) | draws | sacrifices/game |
+|---|---|---|---|---|---|
+| no search | SF 2100 | 49.0% | −7 (−66, +52) | 26% | 0.84 |
+| no search | SF 2500 | 25.5% | −186 (−248, −134) | 37% | 1.15 |
+| 96 sims, aggressive | SF 2500 | 74.5% | +186 (+133, +249) | 35% | 0.47 |
+| 96 sims, aggressive | SF 2900 | 22.0% | −220 (−278, −171) | 40% | 1.32 |
+| aggressive vs neutral search (same net) | – | 46.0% | −28 (−77, +20) | 50% | 0.54 vs 0.49 |
+
+From 60k to 120k: instinct +70 vs SF 2100 (now ≈2,100, past r1), search +75 vs SF 2500 (≈2,650). Game strength has
+started to follow the lower loss. The aggressive search utility gives no measurable style or strength change with r2
+(two matches: +14, −28), so risk-taking has to come from the network itself: gambit/sacrifice fine-tunes after r2.
+
+## Decision 2026-11-28 ~18:20 UTC: shorten r2
+The remaining 290k steps would cost ~88 units for an estimated ~+100 Elo, mostly re-reading the same 372M positions.
+Cheaper Elo is available from search depth (96 → 400+ simulations) and from fresh data (217M gambit-rich Lichess
+positions, 42 unused Elite months). So r2 resumes from its step-150k checkpoint with a cool-down: a half-cosine from the
+current lr (3.0e-4) to the floor (2e-5) over 80k steps, ending at step 230k (~236M positions, ~3 h, ~25 units).
+`train.py` gained `--cosine-steps` (original horizon) and `--decay-start` for this. Saved ~60 units go to fresh-data /
+gambit fine-tunes and search tuning.
+
+## Search depth (r2 @ 120k vs SF 2900, 100 games each)
+| simulations/move | score | Elo diff (95% CI) | draws | sacrifices/game | match time |
+|---|---|---|---|---|---|
+| 96 | 22.0% | −220 (−278, −171) | 40% | 1.32 | 10 min |
+| 400 | 45.0% | −35 (−77, +7) | 62% | 0.75 | 37 min |
+
+4× the search is worth ~+185 Elo: r2 @ 120k with 400 sims ≈ 2,850 on this scale. It also makes play far more solid
+(62% draws, fewer sacrifices) — the opposite of the style target, so the gambit fine-tune and draw contempt matter more
+at high search depth.
+
+## Phase 5: gambit fine-tune (started 2026-11-28 21:18 UTC)
+- **ft-gambit**: initialised from r2 final; data = the two gambit-rich Lichess months (2026-09/10, 217M positions, blitz+ with
+  both players ≥2000, or a gambit opening with both ≥1800) mixed with 4 Elite months (2025-07..10) so quality doesn't drop.
+  Full-strength style weights plus extra gambit/sacrifice weight (draw 0.6, loss 0.4, gambit 2.0, sac 2.5). lr 1e-4 with
+  1k warmup, cosine to 2e-5 over 60k steps (61M positions, ~2.3 h, ~19 units).
+- In parallel, the **final r2 ladder**: no search vs SF 2100/2500, and 400-sim search vs SF 2900 with the aggressive utility
+  (loss weight 0.8, draw −0.15) and a new **reckless** utility (loss weight 0.6, draw −0.4) to test whether strong draw
+  contempt brings back risk-taking at high search depth.
+- First result: r2 final without search beats SF 2100 68.0% (+131, CI +73..+197); r2 @120k scored 49%. Instinct ≈ 2,230.
+- r2 final without search vs SF 2500: 32.5% (−127, CI −181..−78); r2 @120k scored 25.5% (−186). +60 at the 2500 rung.
+
+## Decision 2026-11-28 ~22:45 UTC: Elo-first queue (no self-play)
+Self-play is not worth it at this budget: our batched Python search runs at roughly 1–5k network evaluations per second,
+so 40 units buy ~2–5k self-play games (0.2–0.5M positions), while the same units buy ~150M fresh human positions.
+Queued, in order of expected Elo per unit:
+1. **r3** (queued after ft-gambit, ~68 units): r2 final continued on 42 Elite months r2 never saw (2020-06 → 2023-11,
+   processed on the VM into `data/shards_r3`, newest first, starting when the ladder finishes so Stockfish isn't starved of
+   CPU). lr re-warmed to 2e-4, cosine to 2e-5 over 240k steps (246M fresh positions, ~8.3 h). Same model, half-strength
+   style weights.
+2. **Search tuning** (net vs net, 200 games each at 160 sims, robust to CPU load): tree reuse between moves, c_puct
+   1.0 / 2.5 vs 1.5, first-play value −0.5 vs −0.2. Winners become the defaults for the final matches.
+3. **Final**: best search settings at 400–800 simulations on r3, then a short style fine-tune if it costs little Elo.
+- Checkpoint averaging tested and dropped: r2 ckpt 210k + 230k averaged gives puzzle Elo 1,975 (= final), solve 58.97% vs
+  58.79%. The cool-down already did what averaging would.
+- Tree reuse implemented (`search(..., roots=...)`, `match.py --reuse-a/b`), plus `--cpuct-a/b` and `--fpu-a/b`.
+- **r2 final, 400 sims aggressive vs SF 2900: 64.5% (+104, CI +58..+153)**, 51% draws, 0.65 sacrifices/game, 39 min.
+  r2 @120k scored 45% (−35) in the same match, so training 120k → final added ~+140 Elo at 400 sims. ≈ 3,000 on this scale.
+- ft-gambit early evals (policy only, Elite val set): puzzle Elo 1,895 @10k, 1,910 @20k (r2 final 1,975), top-1 57.5%
+  (58.8%). The gambit data costs puzzle accuracy while the lr is high; check after its cool-down and in matches.
+- (Clock note: decision times above marked ~22:45 are really ~22:15 UTC.)

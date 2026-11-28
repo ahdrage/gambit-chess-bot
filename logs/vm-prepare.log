@@ -1,0 +1,50 @@
+10:42:48 start 2025-11 2025-10 2025-09 2025-08 2025-07 2025-06 2025-05 2025-04 2025-03 2025-02 2025-01 2024-12 2024-11 2024-10 2024-09 2024-08 2024-07 2024-06 2024-05 2024-04 2024-03 2024-02 2024-01 2023-12
+10:43:21 filtered 2025-11
+10:44:27 filtered 2025-10
+10:46:12 sharded 2025-11 [shards] DONE 24,439,578 positions in 171s; shards train=7 val=1
+10:47:23 filtered 2025-09
+10:49:19 sharded 2025-10 [shards] DONE 24,490,398 positions in 187s; shards train=7 val=1
+10:50:31 filtered 2025-08
+10:52:28 sharded 2025-09 [shards] DONE 25,107,920 positions in 189s; shards train=7 val=1
+10:53:40 filtered 2025-07
+10:55:38 sharded 2025-08 [shards] DONE 25,062,394 positions in 190s; shards train=7 val=1
+10:56:57 filtered 2025-06
+10:58:50 sharded 2025-07 [shards] DONE 25,348,583 positions in 192s; shards train=7 val=1
+11:00:10 filtered 2025-05
+11:02:04 sharded 2025-06 [shards] DONE 25,753,832 positions in 194s; shards train=7 val=1
+11:03:20 filtered 2025-04
+11:05:31 sharded 2025-05 [shards] DONE 27,539,644 positions in 206s; shards train=7 val=1
+11:06:56 filtered 2025-03
+11:08:40 sharded 2025-04 [shards] DONE 24,851,219 positions in 188s; shards train=7 val=1
+11:09:46 filtered 2025-02
+11:11:57 sharded 2025-03 [shards] DONE 26,258,994 positions in 197s; shards train=7 val=1
+11:13:13 filtered 2025-01
+11:14:46 sharded 2025-02 [shards] DONE 22,225,033 positions in 168s; shards train=6 val=1
+11:16:00 filtered 2024-12
+11:17:57 sharded 2025-01 [shards] DONE 25,240,335 positions in 190s; shards train=7 val=1
+11:19:06 filtered 2024-11
+11:21:10 sharded 2024-12 [shards] DONE 25,678,921 positions in 193s; shards train=7 val=1
+11:22:19 filtered 2024-10
+11:24:11 sharded 2024-11 [shards] DONE 23,770,515 positions in 181s; shards train=6 val=1
+11:25:15 filtered 2024-09
+11:27:11 sharded 2024-10 [shards] DONE 23,713,179 positions in 180s; shards train=6 val=1
+11:28:21 filtered 2024-08
+11:30:00 sharded 2024-09 [shards] DONE 22,268,794 positions in 169s; shards train=6 val=1
+11:31:04 filtered 2024-07
+11:32:57 sharded 2024-08 [shards] DONE 23,535,499 positions in 177s; shards train=6 val=1
+11:33:58 filtered 2024-06
+11:35:43 sharded 2024-07 [shards] DONE 22,156,592 positions in 167s; shards train=6 val=1
+11:36:51 filtered 2024-05
+11:38:29 sharded 2024-06 [shards] DONE 21,772,094 positions in 166s; shards train=6 val=1
+11:39:40 filtered 2024-04
+11:41:32 sharded 2024-05 [shards] DONE 24,143,439 positions in 183s; shards train=6 val=1
+11:42:44 filtered 2024-03
+11:44:28 sharded 2024-04 [shards] DONE 23,417,795 positions in 176s; shards train=6 val=1
+11:44:43 filtered 2024-02
+11:47:12 sharded 2024-03 [shards] DONE 24,129,325 positions in 164s; shards train=6 val=1
+11:47:13 sharded 2024-02 [shards] DONE 0 positions in 0s; shards train=0 val=0
+11:47:26 filtered 2024-01
+11:47:26 sharded 2024-01 [shards] DONE 0 positions in 0s; shards train=0 val=0
+11:47:58 filtered 2023-12
+11:47:59 sharded 2023-12 [shards] DONE 0 positions in 0s; shards train=0 val=0
+11:47:59 PREPARE_DONE

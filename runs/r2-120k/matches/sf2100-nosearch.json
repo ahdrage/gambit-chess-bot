@@ -1,0 +1,37 @@
+{
+ "games": 100,
+ "score_a": 0.49,
+ "elo_a_minus_b": -6.94963842776909,
+ "elo_ci": [
+  -66.3058791482143,
+  51.99985529263106
+ ],
+ "draw_rate": 0.26,
+ "avg_plies": 102.16,
+ "style": {
+  "a": {
+   "sacs_per_game": 0.84,
+   "early_deficit_rate": 0.25,
+   "win_rate": 0.36,
+   "loss_rate": 0.38,
+   "mates_per_game": 0.36
+  },
+  "b": {
+   "sacs_per_game": 1.13,
+   "early_deficit_rate": 0.5,
+   "win_rate": 0.38,
+   "loss_rate": 0.36,
+   "mates_per_game": 0.38
+  }
+ },
+ "seconds": 77.79275035858154,
+ "a": "/content/runs/r2-main/ckpt_120000.pt",
+ "b": "stockfish:2100",
+ "sims": 1,
+ "sims_b": 1,
+ "style_a": "aggressive",
+ "style_b": "neutral",
+ "label_a": "r2-120k no search",
+ "label_b": "Stockfish 2100",
+ "time": "2026-11-28T17:14:55Z"
+}

@@ -1,0 +1,24 @@
+# environments and OS files
+.venv/
+__pycache__/
+.DS_Store
+
+# large data: game shards, raw dumps, checkpoints (reproducible from the scripts; too big for git)
+data/raw/
+data/shards/
+data/shards_r3/
+backups/
+scratch_val/
+*.pt
+*.zst
+*.zip
+
+# dashboard page lives as a claude.ai artifact; only its data files are kept here
+dashboard/index.html
+dashboard/_index_doc.json
+
+# scratch
+runs/*/.latest_name
+*.tmp
+STOP_PUBLISHING
+logs/.seen/

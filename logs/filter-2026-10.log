@@ -1,0 +1,7 @@
+[filter] seen=24,000,000 kept=1,781,976 gambit=406,975 6,964 games/s
+[filter] seen=38,000,000 kept=2,812,891 gambit=644,824 7,476 games/s
+[filter] seen=41,000,000 kept=3,030,099 gambit=695,186 7,654 games/s
+[filter] seen=62,000,000 kept=4,558,133 gambit=1,048,655 7,944 games/s
+[filter] seen=64,000,000 kept=4,699,946 gambit=1,081,288 7,982 games/s
+[filter] seen=88,000,000 kept=6,475,961 gambit=1,486,607 8,183 games/s
+[filter] DONE seen=95,395,628 kept=6,976,837 gambit=1,602,674 in 11,606s

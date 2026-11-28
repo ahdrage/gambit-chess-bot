@@ -1,0 +1,37 @@
+{
+ "games": 100,
+ "score_a": 0.54,
+ "elo_a_minus_b": 27.85437125655782,
+ "elo_ci": [
+  -20.070398158456616,
+  76.86791280803781
+ ],
+ "draw_rate": 0.5,
+ "avg_plies": 97.93,
+ "style": {
+  "a": {
+   "sacs_per_game": 0.59,
+   "early_deficit_rate": 0.34,
+   "win_rate": 0.29,
+   "loss_rate": 0.21,
+   "mates_per_game": 0.29
+  },
+  "b": {
+   "sacs_per_game": 0.75,
+   "early_deficit_rate": 0.28,
+   "win_rate": 0.21,
+   "loss_rate": 0.29,
+   "mates_per_game": 0.21
+  }
+ },
+ "seconds": 849.0156021118164,
+ "a": "/content/runs/r1-small/ckpt_final.pt",
+ "b": "/content/runs/r1-small/ckpt_final.pt",
+ "sims": 96,
+ "sims_b": 96,
+ "style_a": "aggressive",
+ "style_b": "neutral",
+ "label_a": "r1-small search aggressive",
+ "label_b": "r1-small search neutral",
+ "time": "2026-11-28T12:26:38Z"
+}
