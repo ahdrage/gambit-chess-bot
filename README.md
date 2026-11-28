@@ -20,6 +20,21 @@ Everything here is logged as it happens:
 Ongoing: a gambit-style fine-tune, search tuning, and r3 (r2 continued on 42 months of games it has never seen).
 See [PROGRESS.md](PROGRESS.md) for the live numbers.
 
+## Weights
+
+Model weights are published as GitHub releases (too big for git):
+
+| release | model | puzzle Elo | strength |
+|---|---|---|---|
+| [r2-final](https://github.com/ahdrage/gambit-chess-bot/releases/tag/r2-final) | 39M, 236M positions | 1,975 | 64.5% (+104) vs Stockfish 2900 with 400-sim search |
+
+```bash
+gh release download r2-final --repo ahdrage/gambit-chess-bot   # gambit-r2-final.pt, 156 MB
+cd src && python match.py --a ../gambit-r2-final.pt --b stockfish:2500 --val <val shard> --sims 400 --out result.json
+```
+
+Later models (the gambit fine-tune, r3) will be added as releases when they finish.
+
 ## Ground rules
 
 - **Clean-room.** No source code of any open-source chess engine was read. The design comes from general ML and chess
