@@ -1,10 +1,10 @@
 # Progress (auto-generated)
 
-Updated 2026-11-28 22:36 UTC by `scripts/build_progress_md.py`. The narrative, decisions and interpretation are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
+Updated 2026-11-28 22:52 UTC by `scripts/build_progress_md.py`. The narrative, decisions and interpretation are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
 
 ## Compute
 
-- Spent **98.5** of the 284.8 unit budget (35%), balance 308.43 at 2026-11-28 22:34 UTC; current burn 8.16 units/h.
+- Spent **100.5** of the 284.8 unit budget (35%), balance 306.38 at 2026-11-28 22:51 UTC; current burn 8.16 units/h.
 
 ## Training runs
 
@@ -15,7 +15,7 @@ Updated 2026-11-28 22:36 UTC by `scripts/build_progress_md.py`. The narrative, d
 | a-plain | d256 L8 | 6.5M | 12,000 | 25M | 1445 | 52.5% | 0.881 | done |
 | a-bias | d256 L8 | 6.8M | 12,000 | 25M | 1485 | 52.2% | 0.881 | done |
 | r2-main | d512 L12 | 39.1M | 230,000 | 236M | 1975 | 58.8% | 0.844 | done |
-| ft-gambit | d512 L12 | 39.1M | 30,600 | 31M | 1935 | 57.9% | 0.850 | running (6511 pos/s) |
+| ft-gambit | d512 L12 | 39.1M | 36,600 | 37M | 1935 | 57.9% | 0.850 | running (7140 pos/s) |
 
 Puzzle Elo: the puzzle rating solved 50% of the time by the network's top move alone (no search), on 3,878 Lichess puzzles rated 600–3000.
 
@@ -104,6 +104,7 @@ Stockfish 16 is used only as an opponent binary (UCI_LimitStrength, 0.1 s/move);
 
 | time (UTC) | A | B | games | A score | Elo A−B (95% CI) | draws | A sacrifices/game | A early deficit |
 |---|---|---|---|---|---|---|---|---|
+| 2026-11-28 22:48 | r2-final search 400 reckless | Stockfish 2900 | 100 | 46.0% | -28 (-73, +16) | 58% | 0.81 | 30% |
 | 2026-11-28 21:59 | r2-final search 400 aggressive | Stockfish 2900 | 100 | 64.5% | +104 (+58, +153) | 51% | 0.65 | 23% |
 | 2026-11-28 21:20 | r2-final no search | Stockfish 2500 | 100 | 32.5% | -127 (-181, -78) | 45% | 0.73 | 31% |
 | 2026-11-28 21:19 | r2-final no search | Stockfish 2100 | 100 | 68.0% | +131 (+73, +197) | 26% | 0.56 | 12% |

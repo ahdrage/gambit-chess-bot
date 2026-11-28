@@ -1,0 +1,49 @@
+{
+ "games": 100,
+ "score_a": 0.46,
+ "elo_a_minus_b": -27.85437125655775,
+ "elo_ci": [
+  -72.62923114077789,
+  16.011084902720704
+ ],
+ "draw_rate": 0.58,
+ "avg_plies": 111.24,
+ "style": {
+  "a": {
+   "sacs_per_game": 0.81,
+   "early_deficit_rate": 0.3,
+   "win_rate": 0.17,
+   "loss_rate": 0.25,
+   "mates_per_game": 0.17
+  },
+  "b": {
+   "sacs_per_game": 0.81,
+   "early_deficit_rate": 0.39,
+   "win_rate": 0.25,
+   "loss_rate": 0.17,
+   "mates_per_game": 0.25
+  }
+ },
+ "seconds": 2877.2457282543182,
+ "a": "/content/runs/r2-main/ckpt_final.pt",
+ "b": "stockfish:2900",
+ "sims": 400,
+ "sims_b": 400,
+ "style_a": "reckless",
+ "style_b": "neutral",
+ "opts": {
+  "a": {
+   "c_puct": 1.5,
+   "fpu": -0.2,
+   "reuse": false
+  },
+  "b": {
+   "c_puct": 1.5,
+   "fpu": -0.2,
+   "reuse": false
+  }
+ },
+ "label_a": "r2-final search 400 reckless",
+ "label_b": "Stockfish 2900",
+ "time": "2026-11-28T22:48:00Z"
+}

@@ -190,3 +190,20 @@ Queued, in order of expected Elo per unit:
 - ft-gambit early evals (policy only, Elite val set): puzzle Elo 1,895 @10k, 1,910 @20k (r2 final 1,975), top-1 57.5%
   (58.8%). The gambit data costs puzzle accuracy while the lr is high; check after its cool-down and in matches.
 - (Clock note: decision times above marked ~22:45 are really ~22:15 UTC.)
+
+## Draw contempt at 400 sims (r2 final vs SF 2900, 100 games each)
+| search utility | score | Elo (95% CI) | draws | wins / losses | sacrifices/game | early deficit |
+|---|---|---|---|---|---|---|
+| aggressive (loss 0.8, draw −0.15) | 64.5% | **+104** (+58, +153) | 51% | 39% / 10% | 0.65 | 23% |
+| reckless (loss 0.6, draw −0.4) | 46.0% | −28 (−73, +16) | 58% | 17% / 25% | 0.81 | 30% |
+
+Strong contempt costs ~130 Elo and does not even reduce draws: undervaluing losses makes the search walk into lost
+positions, and the extra risk is converted into losses, not wins. More sacrifices and early deficits, so the style knob
+works, but at a price we won't pay. The mild aggressive utility stays the default; risk appetite has to come from the network.
+
+## Data bug found and fixed (2026-11-28 22:50 UTC)
+The first pass over the 42 older Elite months kept 0 games: before ~2023-12 the Elite PGNs carry no `TimeControl`,
+`Termination` or `Opening` headers, and the filter required them. `filter_pgn.py` now takes the speed from the event name
+for those months, skips the termination check, and detects gambits from a hand-written list of 27 well-known gambit move
+orders (King's, Evans, Danish, Smith-Morra, Benko, Budapest, Blackmar-Diemer, …). 2023-11 now keeps 284,071 of 284,773
+games, 3.1% flagged as gambits. Empty outputs were moved aside, and preparation restarted at 22:51.
