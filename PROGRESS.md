@@ -1,10 +1,10 @@
 # Progress (auto-generated)
 
-Updated 2026-11-28 23:37 UTC by `scripts/build_progress_md.py`. The narrative, decisions and interpretation are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
+Updated 2026-11-28 23:51 UTC by `scripts/build_progress_md.py`. The narrative, decisions and interpretation are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
 
 ## Compute
 
-- Spent **106.6** of the 284.8 unit budget (37%), balance 300.26 at 2026-11-28 23:35 UTC; current burn 8.16 units/h.
+- Spent **108.7** of the 284.8 unit budget (38%), balance 298.22 at 2026-11-28 23:49 UTC; current burn 8.16 units/h.
 
 ## Training runs
 
@@ -15,7 +15,7 @@ Updated 2026-11-28 23:37 UTC by `scripts/build_progress_md.py`. The narrative, d
 | a-plain | d256 L8 | 6.5M | 12,000 | 25M | 1445 | 52.5% | 0.881 | done |
 | a-bias | d256 L8 | 6.8M | 12,000 | 25M | 1485 | 52.2% | 0.881 | done |
 | r2-main | d512 L12 | 39.1M | 230,000 | 236M | 1975 | 58.8% | 0.844 | done |
-| ft-gambit | d512 L12 | 39.1M | 56,000 | 57M | 1945 | 58.2% | 0.847 | running (7165 pos/s) |
+| ft-gambit | d512 L12 | 39.1M | 60,000 | 61M | 1950 | 58.4% | 0.845 | done |
 
 Puzzle Elo: the puzzle rating solved 50% of the time by the network's top move alone (no search), on 3,878 Lichess puzzles rated 600–3000.
 
@@ -31,6 +31,7 @@ Puzzle Elo: the puzzle rating solved 50% of the time by the network's top move a
 | 30,000 | 31M | 1935 | 57.9% | 0.850 | 2026-11-28 22:34 |
 | 40,000 | 41M | 1930 | 58.1% | 0.848 | 2026-11-28 22:59 |
 | 50,000 | 51M | 1945 | 58.2% | 0.847 | 2026-11-28 23:22 |
+| 60,000 | 61M | 1950 | 58.4% | 0.845 | 2026-11-28 23:46 |
 
 ### r2-main
 

@@ -207,3 +207,19 @@ The first pass over the 42 older Elite months kept 0 games: before ~2023-12 the 
 for those months, skips the termination check, and detects gambits from a hand-written list of 27 well-known gambit move
 orders (King's, Evans, Danish, Smith-Morra, Benko, Budapest, Blackmar-Diemer, …). 2023-11 now keeps 284,071 of 284,773
 games, 3.1% flagged as gambits. Empty outputs were moved aside, and preparation restarted at 22:51.
+
+## ft-gambit finished (2026-11-28 23:47 UTC)
+| step | puzzle Elo | top-1 (Elite val) | value CE |
+|---|---|---|---|
+| 0 (= r2 final) | 1,975 | 58.8% | 0.844 |
+| 10k | 1,895 | 57.7% | 0.853 |
+| 30k | 1,935 | 57.9% | 0.850 |
+| 60k (final) | 1,950 | 58.4% | 0.845 |
+
+The gambit-rich data costs 25 puzzle Elo and 0.4 points of top-1 on Elite games after the cool-down (top-1 is partly a
+style measure here: the net now predicts Elite moves less often because it prefers gambit-player moves). Strength and
+style vs r2 are measured net vs net (no search and 160 sims, 200 games each) after the search-tuning matches.
+
+## r3 started (2026-11-28 23:47 UTC)
+r3 began right after ft-gambit. The loader filled its 372M-position GPU buffer from the 15 newest fresh months
+(2022-08 → 2023-11), all unseen by r2; preparation of the remaining older months continues but won't be loaded by this run.
