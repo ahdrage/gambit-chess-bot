@@ -84,4 +84,6 @@ python src/match.py --a runs/my-run/ckpt_final.pt --b stockfish:2500 --val <val 
 Training ran on a single Colab A100 (about 8k positions per second for the 39M model). Checkpoints are not stored in git
 because of their size.
 
-Lichess game and puzzle data are released under CC0.
+## License
+
+Code and released model weights: [MIT](LICENSE). Lichess game and puzzle data are released under CC0.
