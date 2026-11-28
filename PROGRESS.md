@@ -1,6 +1,6 @@
 # Progress (auto-generated)
 
-Updated 2026-11-28 22:35 UTC by `scripts/build_progress_md.py`. The narrative, decisions and interpretation are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
+Updated 2026-11-28 22:36 UTC by `scripts/build_progress_md.py`. The narrative, decisions and interpretation are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
 
 ## Compute
 
@@ -15,7 +15,7 @@ Updated 2026-11-28 22:35 UTC by `scripts/build_progress_md.py`. The narrative, d
 | a-plain | d256 L8 | 6.5M | 12,000 | 25M | 1445 | 52.5% | 0.881 | done |
 | a-bias | d256 L8 | 6.8M | 12,000 | 25M | 1485 | 52.2% | 0.881 | done |
 | r2-main | d512 L12 | 39.1M | 230,000 | 236M | 1975 | 58.8% | 0.844 | done |
-| ft-gambit | d512 L12 | 39.1M | 28,600 | 29M | 1910 | 57.5% | 0.849 | running (6659 pos/s) |
+| ft-gambit | d512 L12 | 39.1M | 30,600 | 31M | 1935 | 57.9% | 0.850 | running (6511 pos/s) |
 
 Puzzle Elo: the puzzle rating solved 50% of the time by the network's top move alone (no search), on 3,878 Lichess puzzles rated 600–3000.
 
@@ -28,6 +28,7 @@ Puzzle Elo: the puzzle rating solved 50% of the time by the network's top move a
 | 0 | 0M | 1975 | 58.8% | 0.844 | 2026-11-28 21:19 |
 | 10,000 | 10M | 1895 | 57.7% | 0.853 | 2026-11-28 21:43 |
 | 20,000 | 20M | 1910 | 57.5% | 0.849 | 2026-11-28 22:09 |
+| 30,000 | 31M | 1935 | 57.9% | 0.850 | 2026-11-28 22:34 |
 
 ### r2-main
 
