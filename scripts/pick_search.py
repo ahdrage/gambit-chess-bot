@@ -11,7 +11,7 @@ for name, flag in (("rep.json", "rep"), ("adaptive.json", "adaptive")):
     p = os.path.join(d, name)
     if not os.path.exists(p):
         continue
-    d = json.load(open(p))
-    if (d["elo_a_minus_b"] >= 0) if flag == "rep" else (d["elo_ci"][0] > 0):
+    m = json.load(open(p))
+    if (m["elo_a_minus_b"] >= 0) if flag == "rep" else (m["elo_ci"][0] > 0):
         on.append(flag)
 print(" ".join(on))
