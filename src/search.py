@@ -82,6 +82,7 @@ class Style:
 
 NEUTRAL = Style(1.0, 0.0)
 AGGRESSIVE = Style(0.8, -0.15)
+BOLD = Style(0.7, -0.25)  # between aggressive and reckless: more draw contempt for the tighter tuned search
 RECKLESS = Style(0.6, -0.4)  # strong draw contempt: counter the drawishness of deep search
 
 

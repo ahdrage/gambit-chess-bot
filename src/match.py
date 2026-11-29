@@ -16,9 +16,9 @@ import zstandard as zstd
 
 from encoding import PIECE_VALUE, index_to_move
 from model import build
-from search import AGGRESSIVE, NEUTRAL, RECKLESS, Evaluator, Style, search, subtree
+from search import AGGRESSIVE, BOLD, NEUTRAL, RECKLESS, Evaluator, Style, search, subtree
 
-STYLES = {"aggressive": AGGRESSIVE, "neutral": NEUTRAL, "reckless": RECKLESS}
+STYLES = {"aggressive": AGGRESSIVE, "neutral": NEUTRAL, "reckless": RECKLESS, "bold": BOLD}
 OPEN_PLIES = 6
 MAX_PLIES = 300
 

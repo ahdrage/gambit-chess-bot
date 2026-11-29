@@ -286,3 +286,23 @@ highest limited-strength setting. Runs while r3 trains; the VM's CPU is otherwis
 Puzzle Elo: 1975 at start (r2 final), 1925 at 20k, 1900 at 40k, 1870 at 60k, 1890 at 80k, 1940 at 100k. The dip is the
 learning rate going back up from r2's cooled-down value to 2e-4; r2 gained +135 in its own cool-down, and r3's cosine
 decay runs to 2e-5 by 240k. Expected to finish around 09:40 UTC.
+
+### Tuned search vs Stockfish: results (r2 final, 400 sims, 100 games each)
+
+| search | opponent | score | Elo (95% CI) | wins / draws / losses | sacrifices/game |
+|---|---|---|---|---|---|
+| old defaults | SF 2900 | 64.5% | +104 (+58, +153) | 39 / 51 / 10 | 0.65 |
+| tuned | SF 2900 | 64.5% | +104 (+64, +147) | 34 / 61 / 5 | 0.49 |
+| tuned | SF 3190 | 57.5% | **+53 (+12, +95)** | 26 / 63 / 11 | 0.63 |
+
+- r2 with tuned search **beats Stockfish 16 at its strongest limited setting (UCI_Elo 3190)**.
+- Against 2900 the score is unchanged, but losses halve (10 → 5) and draws rise (51% → 61%). The self-play gain
+  (+150) does not show up as a higher score here. Two likely reasons: the UCI_Elo scale is compressed at the top at
+  0.1 s/move (2900+104 ≈ 3000 and 3190+53 ≈ 3240 cannot both be right), and the tighter search converts fewer
+  advantages into wins against a much stronger-on-tactics opponent, drawing instead.
+- **Style tension:** the tuned search is more solid. It sacrifices less (0.49 vs 0.65 per game against 2900) and draws
+  more. To counter that, a "bold" utility between aggressive and reckless was added (`Style(0.7, −0.25)`: draw worth
+  −0.25, loss weighted 0.7). It is being tested against SF 3190, followed by a match against full-strength Stockfish 16
+  as an upper reference (`scripts/style_top.sh`, started 06:25 UTC).
+
+r3: puzzle Elo 1945 at 120k and **1980 at 140k**, already above r2 final (1975), with 100k steps of decay still to go.
