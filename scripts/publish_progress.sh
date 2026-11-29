@@ -14,6 +14,7 @@ for r in "${runs[@]}"; do bash scripts/sync.sh "$S" "$r" >/dev/null 2>&1; done
 bash scripts/sync_matches.sh "$S" >/dev/null 2>&1
 .venv/bin/python scripts/build_dashboard_data.py >/dev/null
 .venv/bin/python scripts/build_progress_md.py >/dev/null
+.venv/bin/python scripts/build_elo_history.py >/dev/null
 git add -A
 if git diff --cached --quiet; then echo "no changes"; exit 0; fi
 summary=$(git diff --cached --name-only | sed -n 's#^runs/\([^/]*\)/.*#\1#p' | sort -u | paste -sd, -)
