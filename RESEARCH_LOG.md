@@ -398,3 +398,8 @@ result and r3's metrics up to 223.8k steps are safe.
 in its first 60k steps before recovering), cosine to 2e-5 (`scripts/start_r3b.sh`). About 5 hours on an A100. At
 13:45–14:10 UTC Colab had no A100 (and no G4) to assign; H100 is not available on this account. A retry loop requests
 one every 2 minutes (`scripts/get_a100.sh`).
+
+**r3b started 15:32 UTC** on a new A100 (assigned on the 8th try, 15:27 UTC). The r2 weights were fetched on the VM
+from the public `r2-final` release, because the upload API rejects a 156 MB file. Its SHA-256 matches the release.
+The data rebuild and training run side by side, and each checkpoint is copied to the local machine as it is written.
+Expected end: about 21:00 UTC. The VM's 24-hour limit is 15:27 UTC on 30 Nov.
