@@ -403,3 +403,10 @@ one every 2 minutes (`scripts/get_a100.sh`).
 from the public `r2-final` release, because the upload API rejects a 156 MB file. Its SHA-256 matches the release.
 The data rebuild and training run side by side, and each checkpoint is copied to the local machine as it is written.
 Expected end: about 21:00 UTC. The VM's 24-hour limit is 15:27 UTC on 30 Nov.
+
+**Second VM lost (idle reclaim), 29 Nov.** The second A100 was released about 20 minutes after it was created
+(about 3 units used) before r3b wrote any checkpoint. The local machine went to sleep at 15:43 UTC. After that no
+client talked to the VM, and Colab reclaimed it as idle. The first VM survived hours without the local machine only
+because a `colab exec` kernel job (the queue runner) kept its kernel busy. Fix: `scripts/kernel_keepalive.py` now
+runs in the kernel for the whole job (a heartbeat every 10 minutes for up to 23 hours), so the runtime counts as
+busy whether or not the local machine is awake. Relaunching r3b with it (`scripts/get_a100.sh`).
