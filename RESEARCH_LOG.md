@@ -261,3 +261,28 @@ old default (c_puct 1.5, fpu −0.2, no reuse).
 - **Decision:** r2 (and r3) stay the main line. ft-gambit is published as a separate style-variant release for anyone
   who wants the more reckless bot. If a style fine-tune of r3 is done, it should keep the value head trained on the
   regular Elite mix (or frozen), so only the policy's move choice shifts.
+
+### Search tuning, round 2 (tree reuse on both sides, 200 games each, 160 sims)
+
+| side A | side B | score A | Elo A−B | draws | sacrifices/game A vs B |
+|---|---|---|---|---|---|
+| reuse, c_puct 1.0 | reuse, c_puct 1.5 | 55.5% | **+38** | 43% | 0.62 vs 0.72 |
+| reuse, c_puct 0.75 | reuse, c_puct 1.0 | 51.8% | +12 (noise) | 64.5% | 0.51 vs 0.61 |
+
+- The gains add up: c_puct 1.0 helps by about the same amount with reuse on as without (+38 vs +45), so the total over the
+  old defaults is roughly **+150 Elo at equal simulations**.
+- c_puct 0.75 gives no measurable gain, plays far more draws (64.5%) and sacrifices less. Too greedy a search narrows to
+  the safest line, which works against the style goal.
+- **Tuned search settings: tree reuse on, c_puct 1.0, fpu −0.2.** All later matches use them (`scripts/ladder_tuned.sh`
+  passes them explicitly; `match.py` defaults stay at the old values so older results remain reproducible).
+
+### Tuned search vs Stockfish (r2 final, started 04:35 UTC)
+
+r2 final with tuned 400-sim search against Stockfish 16 at UCI_Elo 2900 (to compare with the untuned 64.5%) and 3190, the
+highest limited-strength setting. Runs while r3 trains; the VM's CPU is otherwise idle.
+
+### r3 progress
+
+Puzzle Elo: 1975 at start (r2 final), 1925 at 20k, 1900 at 40k, 1870 at 60k, 1890 at 80k, 1940 at 100k. The dip is the
+learning rate going back up from r2's cooled-down value to 2e-4; r2 gained +135 in its own cool-down, and r3's cosine
+decay runs to 2e-5 by 240k. Expected to finish around 09:40 UTC.
