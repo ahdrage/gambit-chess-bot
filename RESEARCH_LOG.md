@@ -223,3 +223,4 @@ style vs r2 are measured net vs net (no search and 160 sims, 200 games each) aft
 ## r3 started (2026-11-28 23:47 UTC)
 r3 began right after ft-gambit. The loader filled its 372M-position GPU buffer from the 15 newest fresh months
 (2022-08 → 2023-11), all unseen by r2; preparation of the remaining older months continues but won't be loaded by this run.
+- Stopped preparing the remaining older months at 23:52 (2022-07 and older): r3 cannot load them, and the 10 shard workers were starving the CPU-bound search-tuning matches.
