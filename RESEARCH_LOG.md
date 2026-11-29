@@ -335,3 +335,27 @@ to measure the gain from more search.
 25.5%, −186 (−244, −137), 5 wins / 41 draws / 54 losses. The 1.09 "sacrifices" per game here are mostly material
 lost to Stockfish's tactics rather than chosen sacrifices. The rule only sees "2+ points down 3–6 plies later". An
 upper reference point: r2 holds full Stockfish to a draw or better in 46% of games, with five wins.
+
+**Policy temperature 1.4 vs 1.0 (round 3):** 54.0%, +28 (−3, +59), 59% draws, 0.58 vs 0.77 sacrifices/game. A
+possible small gain, but the interval includes zero and it costs style. Not adopted.
+
+## Overnight queue (29 Nov, ~09:10–21:15 UTC, local machine offline)
+
+Everything runs on the VM from `scripts/overnight.sh` (logs: `joblogs/overnight-progress.log` on the VM); results are
+synced and published when the local machine is back. Budget: about 100 units left above the 70% floor, enough for
+about 12.2 A100 hours, so the VM can run the full window; no new long job starts after 19:45 UTC.
+
+1. Wait for r3 (240k steps).
+2. **ft-r3**: a policy-style fine-tune of r3, 30k steps, on the regular Elite mix rather than the gambit-heavy one, with
+   stronger policy weights (sacrifices ×3.0, gambits ×2.5, draws 0.5, losses 0.35). The ft-gambit lesson: the value
+   head is unweighted, but the data mix still decides what it learns. Keeping the normal mix should keep it calibrated
+   while the policy shifts towards sharper moves.
+3. Adopt the round-3 options whose 95% interval is above zero (`scripts/pick_search.py`).
+4. r3 vs r2, without search and at 160 sims with the best search.
+5. ft-r3 vs r3, without search and at 160 sims.
+6. With the CPU quiet: r3 with the best search at 400 sims vs Stockfish 3190, full Stockfish 16, and 2900; ft-r3 vs
+   SF 3190 if it lost no more than ~35 Elo to r3.
+7. Time per move for one game at a time at 400 and 800 sims (`scripts/bench_search.py`), to compare with Stockfish's
+   0.1 s per move.
+8. r3 at 800 sims vs full Stockfish if 800 beat 400 by at least +30 on r2; then 200 games vs SF 3190 for a tighter
+   interval, if it can start before 19:00 UTC.
