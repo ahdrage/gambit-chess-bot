@@ -410,3 +410,8 @@ client talked to the VM, and Colab reclaimed it as idle. The first VM survived h
 because a `colab exec` kernel job (the queue runner) kept its kernel busy. Fix: `scripts/kernel_keepalive.py` now
 runs in the kernel for the whole job (a heartbeat every 10 minutes for up to 23 hours), so the runtime counts as
 busy whether or not the local machine is awake. Relaunching r3b with it (`scripts/get_a100.sh`).
+
+**Budget raised to 85%** of the starting balance (406.89 → up to 345.9 units, watchdog floor 61.0), at the user's
+request, so that r3b and its evaluation can finish. **Third A100** assigned at 21:07 UTC. r3b started 21:09 UTC with
+the kernel keep-alive running (`colab status` shows BUSY). Expected end: about 02:30 UTC on 30 Nov. The VM's 24-hour
+limit is 21:07 UTC on 30 Nov.

@@ -1,7 +1,7 @@
 # Gambit chess bot
 
 A chess engine trained from scratch on public human games, built to play **aggressive, gambit-leaning, risk-taking**
-chess — while getting as strong as a ~285 compute-unit Google Colab budget allows.
+chess — while getting as strong as a ~346 compute-unit Google Colab budget allows (85% of the account balance).
 
 Everything here is logged as it happens:
 
