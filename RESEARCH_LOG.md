@@ -224,3 +224,23 @@ style vs r2 are measured net vs net (no search and 160 sims, 200 games each) aft
 r3 began right after ft-gambit. The loader filled its 372M-position GPU buffer from the 15 newest fresh months
 (2022-08 → 2023-11), all unseen by r2; preparation of the remaining older months continues but won't be loaded by this run.
 - Stopped preparing the remaining older months at 23:52 (2022-07 and older): r3 cannot load them, and the 10 shard workers were starving the CPU-bound search-tuning matches.
+
+### Search tuning, round 1 (r2 final vs itself, 200 games each, 160 sims, aggressive utility)
+
+Net vs net on the VM's GPU, so CPU contention cannot bias it. Each line changes one setting on side A; side B is the
+old default (c_puct 1.5, fpu −0.2, no reuse).
+
+| change on side A | score A | Elo A−B (±≈45) | draws |
+|---|---|---|---|
+| tree reuse between moves | 65.8% | **+113** | 42.5% |
+| c_puct 1.0 (from 1.5) | 56.5% | **+45** | 46% |
+| c_puct 2.5 (from 1.5) | 29.0% | −156 | 31% |
+| fpu −0.5 (from −0.2) | running | | |
+
+- **Tree reuse** is the biggest single gain found since the model grew to 39M parameters. Keeping the subtree under the
+  move actually played means each search starts with tens to hundreds of visits already spent on the likely line, so
+  160 sims behave like several hundred.
+- **Lower c_puct** (trust the policy more, explore less) helps; much higher exploration is clearly worse. The policy is
+  good enough that spreading visits away from its top moves wastes simulations.
+- Round 2 is queued after the ft-gambit vs r2 match: reuse on both sides, c_puct 1.0 vs 1.5 and 0.75 vs 1.0, to check
+  that the gains add up and to find the c_puct optimum with reuse on (`scripts/tune_search2.sh`).

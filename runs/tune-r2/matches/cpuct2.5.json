@@ -1,0 +1,49 @@
+{
+ "games": 200,
+ "score_a": 0.29,
+ "elo_a_minus_b": -155.5441403280477,
+ "elo_ci": [
+  -199.91911641784768,
+  -115.487785942599
+ ],
+ "draw_rate": 0.31,
+ "avg_plies": 102.735,
+ "style": {
+  "a": {
+   "sacs_per_game": 1.03,
+   "early_deficit_rate": 0.305,
+   "win_rate": 0.135,
+   "loss_rate": 0.555,
+   "mates_per_game": 0.135
+  },
+  "b": {
+   "sacs_per_game": 0.46,
+   "early_deficit_rate": 0.225,
+   "win_rate": 0.555,
+   "loss_rate": 0.135,
+   "mates_per_game": 0.555
+  }
+ },
+ "seconds": 2319.313378095627,
+ "a": "/content/runs/r2-main/ckpt_final.pt",
+ "b": "/content/runs/r2-main/ckpt_final.pt",
+ "sims": 160,
+ "sims_b": 160,
+ "style_a": "aggressive",
+ "style_b": "aggressive",
+ "opts": {
+  "a": {
+   "c_puct": 2.5,
+   "fpu": -0.2,
+   "reuse": false
+  },
+  "b": {
+   "c_puct": 1.5,
+   "fpu": -0.2,
+   "reuse": false
+  }
+ },
+ "label_a": "c_puct 2.5",
+ "label_b": "c_puct 1.5",
+ "time": "2026-11-29T01:18:49Z"
+}
