@@ -1,0 +1,49 @@
+{
+ "games": 100,
+ "score_a": 0.54,
+ "elo_a_minus_b": 27.85437125655782,
+ "elo_ci": [
+  -14.936972678821567,
+  71.51045525082156
+ ],
+ "draw_rate": 0.6,
+ "avg_plies": 125.9,
+ "style": {
+  "a": {
+   "sacs_per_game": 0.68,
+   "early_deficit_rate": 0.28,
+   "win_rate": 0.24,
+   "loss_rate": 0.16,
+   "mates_per_game": 0.24
+  },
+  "b": {
+   "sacs_per_game": 0.77,
+   "early_deficit_rate": 0.29,
+   "win_rate": 0.16,
+   "loss_rate": 0.24,
+   "mates_per_game": 0.16
+  }
+ },
+ "seconds": 3310.832571029663,
+ "a": "/content/runs/r2-main/ckpt_final.pt",
+ "b": "stockfish:3190",
+ "sims": 400,
+ "sims_b": 400,
+ "style_a": "bold",
+ "style_b": "neutral",
+ "opts": {
+  "a": {
+   "c_puct": 1.0,
+   "fpu": -0.2,
+   "reuse": true
+  },
+  "b": {
+   "c_puct": 1.5,
+   "fpu": -0.2,
+   "reuse": false
+  }
+ },
+ "label_a": "r2 tuned 400 bold",
+ "label_b": "Stockfish 3190",
+ "time": "2026-11-29T07:14:52Z"
+}

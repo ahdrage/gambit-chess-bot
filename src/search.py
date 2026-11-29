@@ -86,30 +86,71 @@ BOLD = Style(0.7, -0.25)  # between aggressive and reckless: more draw contempt 
 RECKLESS = Style(0.6, -0.4)  # strong draw contempt: counter the drawishness of deep search
 
 
+DRAW = np.array([0.0, 1.0, 0.0])
+
+
+def _temper(pr, ptemp):
+    if ptemp == 1.0 or len(pr) == 0:
+        return pr
+    p = pr ** (1.0 / ptemp)
+    return p / p.sum()
+
+
+def _history_keys(board):
+    """Positions of the game since the last irreversible move (the only ones that can repeat), incl. the current."""
+    tmp = board.copy()
+    keys = {tmp._transposition_key()}
+    for _ in range(min(tmp.halfmove_clock, len(tmp.move_stack))):
+        tmp.pop()
+        keys.add(tmp._transposition_key())
+    return keys
+
+
+def sim_budgets(roots, sims):
+    """Adaptive allocation: more simulations where the policy is unsure (low top prior), fewer for obvious moves.
+    The mean over the batch stays `sims`, so total compute is unchanged."""
+    f = np.array([1.0 - float(r.priors.max()) + 0.15 if r.moves else 0.0 for r in roots])
+    live = f > 0
+    if not live.any():
+        return np.zeros(len(roots), dtype=int)
+    f[live] = np.clip(f[live] / f[live].mean(), 0.25, 3.0)
+    f[live] /= f[live].mean()
+    return np.round(f * sims).astype(int)
+
+
 def search(evaluator, boards, sims, style=NEUTRAL, c_puct=1.5, root_noise=0.0, rng=None, fpu=-0.2, roots=None,
-           return_roots=False):
+           return_roots=False, rep=False, ptemp=1.0, adaptive=False):
     """Run `sims` simulations for each board; returns per board (moves, visit counts, root utility).
 
     roots: optional per-board subtree kept from the previous move (tree reuse); its visits are kept and `sims`
     new simulations are added. Its statistics are already from the view of the player to move at that root.
+    rep: treat any repetition of a position (from the game history or earlier in the same line) as a draw.
+    Without it the search sees only threefold repetitions inside its own tree, never the game's history.
+    ptemp: policy temperature applied to the priors (>1 flattens, <1 sharpens).
+    adaptive: spread the simulations by how sharp each position is (see sim_budgets), same total.
     """
     roots = [r if (r is not None and r.moves is not None and not r.terminal) else None for r in (roots or [None] * len(boards))]
     fresh = [i for i, r in enumerate(roots) if r is None]
     if fresh:
         res, _ = evaluator([boards[i] for i in fresh])
         for i, (mv, pr) in zip(fresh, res):
+            pr = _temper(pr, ptemp)
             if root_noise > 0 and len(mv) > 1:
                 pr = (1 - root_noise) * pr + root_noise * rng.dirichlet([0.3] * len(mv))
             roots[i] = Node()
             roots[i].expand(mv, pr)
-    for _ in range(sims):
+    hist = [_history_keys(b) for b in boards] if rep else None
+    budget = sim_budgets(roots, sims) if adaptive else np.full(len(roots), sims)
+    for it in range(int(budget.max()) if len(budget) else 0):
         paths, leaf_boards, leaf_nodes = [], [], []
         for gi, (root, b0) in enumerate(zip(roots, boards)):
-            if not root.moves:
+            if not root.moves or it >= budget[gi]:
                 paths.append(None)
                 continue
             b = b0.copy(stack=False)
             node, path, depth = root, [], 0
+            seen = set(hist[gi]) if rep else None
+            repeated = False
             while True:
                 # select: root player maximises utility at even depth, opponent minimises it
                 sign = 1.0 if depth % 2 == 0 else -1.0
@@ -119,6 +160,14 @@ def search(evaluator, boards, sims, style=NEUTRAL, c_puct=1.5, root_noise=0.0, r
                 path.append((node, k))
                 b.push(node.moves[k])
                 depth += 1
+                if rep:
+                    if b.halfmove_clock == 0:
+                        seen = set()  # irreversible move: nothing before it can repeat
+                    key = b._transposition_key()
+                    if key in seen:
+                        repeated = True
+                        break
+                    seen.add(key)
                 child = node.children[k]
                 if child is None:
                     child = Node()
@@ -130,6 +179,9 @@ def search(evaluator, boards, sims, style=NEUTRAL, c_puct=1.5, root_noise=0.0, r
                 if child.terminal or child.moves is None:
                     break
                 node = child
+            if repeated:
+                paths.append((path, None, depth))
+                continue
             paths.append((path, child, depth))
             if not child.terminal and child.moves is None:
                 leaf_boards.append(b)
@@ -139,13 +191,13 @@ def search(evaluator, boards, sims, style=NEUTRAL, c_puct=1.5, root_noise=0.0, r
             res, wdl = evaluator(leaf_boards)
             for (gi, child), (mv, pr), w in zip(leaf_nodes, res, wdl):
                 if mv:
-                    child.expand(mv, pr)
+                    child.expand(mv, _temper(pr, ptemp))
                 evals[id(child)] = w
         for gi, p in enumerate(paths):
             if p is None:
                 continue
             path, child, depth = p
-            w = child.tv if child.terminal else evals.get(id(child))
+            w = DRAW if child is None else child.tv if child.terminal else evals.get(id(child))
             if w is None:  # already expanded (transposition of the same leaf this round)
                 continue
             # w is from the view of the player to move at the leaf; convert to the root player's view

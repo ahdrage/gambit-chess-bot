@@ -238,6 +238,9 @@ def main():
         ap.add_argument(f"--cpuct-{side}", type=float, default=1.5)
         ap.add_argument(f"--fpu-{side}", type=float, default=-0.2)
         ap.add_argument(f"--reuse-{side}", type=int, default=0, help="keep the search tree between moves")
+        ap.add_argument(f"--rep-{side}", type=int, default=0, help="treat repetitions (incl. game history) as draws")
+        ap.add_argument(f"--ptemp-{side}", type=float, default=1.0, help="policy temperature")
+        ap.add_argument(f"--adaptive-{side}", type=int, default=0, help="spread simulations by position sharpness")
     a = ap.parse_args()
     device = torch.device("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
     ev_a = Evaluator(load_model(a.a, device), device)
@@ -246,7 +249,9 @@ def main():
     else:
         ev_b = ev_a if a.b == a.a else Evaluator(load_model(a.b, device), device)
     ops = openings_from_val(a.val, a.openings)
-    opts = {side: {"c_puct": getattr(a, f"cpuct_{side}"), "fpu": getattr(a, f"fpu_{side}"), "reuse": bool(getattr(a, f"reuse_{side}"))}
+    opts = {side: {"c_puct": getattr(a, f"cpuct_{side}"), "fpu": getattr(a, f"fpu_{side}"), "reuse": bool(getattr(a, f"reuse_{side}")),
+                   "rep": bool(getattr(a, f"rep_{side}")), "ptemp": getattr(a, f"ptemp_{side}"),
+                   "adaptive": bool(getattr(a, f"adaptive_{side}"))}
             for side in ("a", "b")}
     r = play_match(ev_a, ev_b, STYLES[a.style_a], STYLES[a.style_b], ops, a.sims, device, sims_b=a.sims_b or a.sims, opts=opts)
     r.update({"a": a.a, "b": a.b, "sims": a.sims, "sims_b": a.sims_b or a.sims, "style_a": a.style_a, "style_b": a.style_b, "opts": opts,
