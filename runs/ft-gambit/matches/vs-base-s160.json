@@ -1,0 +1,49 @@
+{
+ "games": 200,
+ "score_a": 0.3425,
+ "elo_a_minus_b": -113.29407253334045,
+ "elo_ci": [
+  -150.31797099915815,
+  -78.60714760735169
+ ],
+ "draw_rate": 0.455,
+ "avg_plies": 100.765,
+ "style": {
+  "a": {
+   "sacs_per_game": 0.65,
+   "early_deficit_rate": 0.285,
+   "win_rate": 0.115,
+   "loss_rate": 0.43,
+   "mates_per_game": 0.115
+  },
+  "b": {
+   "sacs_per_game": 0.45,
+   "early_deficit_rate": 0.2,
+   "win_rate": 0.43,
+   "loss_rate": 0.115,
+   "mates_per_game": 0.43
+  }
+ },
+ "seconds": 2471.298702478409,
+ "a": "/content/runs/ft-gambit/ckpt_final.pt",
+ "b": "/content/runs/r2-main/ckpt_final.pt",
+ "sims": 160,
+ "sims_b": 160,
+ "style_a": "aggressive",
+ "style_b": "aggressive",
+ "opts": {
+  "a": {
+   "c_puct": 1.5,
+   "fpu": -0.2,
+   "reuse": false
+  },
+  "b": {
+   "c_puct": 1.5,
+   "fpu": -0.2,
+   "reuse": false
+  }
+ },
+ "label_a": "ft-gambit 160 sims",
+ "label_b": "r2 160 sims",
+ "time": "2026-11-29T02:42:26Z"
+}

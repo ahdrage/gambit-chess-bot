@@ -244,3 +244,20 @@ old default (c_puct 1.5, fpu −0.2, no reuse).
   good enough that spreading visits away from its top moves wastes simulations.
 - Round 2 is queued after the ft-gambit vs r2 match: reuse on both sides, c_puct 1.0 vs 1.5 and 0.75 vs 1.0, to check
   that the gains add up and to find the c_puct optimum with reuse on (`scripts/tune_search2.sh`).
+
+**fpu −0.5 vs −0.2:** 52.5%, +17 Elo, within noise, and fewer sacrifices (0.55 vs 0.63 per game). Keep fpu −0.2.
+
+### ft-gambit vs r2 final (200 games each, net vs net)
+
+| | score ft-gambit | Elo | sacrifices/game ft vs r2 | early material deficit ft vs r2 |
+|---|---|---|---|---|
+| no search | 44.5% | −38 | 0.72 vs 0.52 | 31% vs 27% |
+| 160 sims | 34.3% | −113 | 0.65 vs 0.45 | 29% vs 20% |
+
+- The fine-tune does what it was meant to: about 40% more sacrifices and more games where it is down material early.
+- The price is much bigger with search (−113) than without (−38). The value head is trained unweighted, but on a mix
+  where gambit games dominate, so it has likely become over-optimistic about material-down positions. Search leans on
+  the value head, so that error is amplified. The policy alone loses less.
+- **Decision:** r2 (and r3) stay the main line. ft-gambit is published as a separate style-variant release for anyone
+  who wants the more reckless bot. If a style fine-tune of r3 is done, it should keep the value head trained on the
+  regular Elite mix (or frozen), so only the policy's move choice shifts.

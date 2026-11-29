@@ -17,7 +17,7 @@ Everything here is logged as it happens:
 | r1-small (6.5M params, 82M positions) | 1,725 | ≈2,050 without search, ≈2,600 with 96-simulation search |
 | r2 final (39M params, 236M positions) | 1,975 | 68% vs SF 2100 without search; **64.5% (+104) vs SF 2900 with 400-simulation search** |
 
-Ongoing: a gambit-style fine-tune, search tuning, and r3 (r2 continued on 42 months of games it has never seen).
+Ongoing: search tuning (tree reuse +113 Elo, c_puct 1.0 +45 so far) and r3 (r2 continued on 42 months of games it has never seen).
 See [PROGRESS.md](PROGRESS.md) for the live numbers.
 
 ## Weights
@@ -27,13 +27,14 @@ Model weights are published as GitHub releases (too big for git):
 | release | model | puzzle Elo | strength |
 |---|---|---|---|
 | [r2-final](https://github.com/ahdrage/gambit-chess-bot/releases/tag/r2-final) | 39M, 236M positions | 1,975 | 64.5% (+104) vs Stockfish 2900 with 400-sim search |
+| [ft-gambit](https://github.com/ahdrage/gambit-chess-bot/releases/tag/ft-gambit) | r2 + 60k-step gambit fine-tune (style variant) | 1,950 | 113 Elo below r2 with search; 40% more sacrifices per game |
 
 ```bash
 gh release download r2-final --repo ahdrage/gambit-chess-bot   # gambit-r2-final.pt, 156 MB
 cd src && python match.py --a ../gambit-r2-final.pt --b stockfish:2500 --val <val shard> --sims 400 --out result.json
 ```
 
-Later models (the gambit fine-tune, r3) will be added as releases when they finish.
+r3 will be added as a release when it finishes.
 
 ## Ground rules
 
