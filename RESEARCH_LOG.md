@@ -306,3 +306,27 @@ decay runs to 2e-5 by 240k. Expected to finish around 09:40 UTC.
   as an upper reference (`scripts/style_top.sh`, started 06:25 UTC).
 
 r3: puzzle Elo 1945 at 120k and **1980 at 140k**, already above r2 final (1975), with 100k steps of decay still to go.
+
+**Bold utility vs SF 3190 (tuned 400 sims):** 54.0%, +28 (−15, +72), draws 60%, 0.68 sacrifices/game, against
+aggressive's 57.5% / 63% draws / 0.63. Slightly more adventurous, slightly weaker, both within noise. Not adopted.
+
+### Search round 3: repetition bug, adaptive simulations, policy temperature (queued 07:55 UTC)
+
+**Bug found:** the search copied the game board without its move history (`copy(stack=False)`), so it never saw
+repetitions involving positions played before the current move. It only noticed a threefold repetition that happened
+entirely inside its own tree. It could therefore walk into a draw by repetition while its value head still rated the
+position as good, or miss a repetition that would save a lost game. That costs strength and works against the
+aggressive style.
+
+New search options (`src/search.py`, off by default so earlier results stay reproducible):
+- `rep`: any repetition of a position, from the game since the last pawn move or capture or earlier in the same line,
+  is scored as a draw. This is the usual twofold rule. Checked locally: with it on, the repeating move scores exactly
+  the draw utility (−0.15); without it, the value head rated the same position at −0.01.
+- `adaptive`: the simulations per move are spread by how sharp the position is. Budget ∝ 1 − top prior + 0.15,
+  clipped to 0.25–3× and renormalised so the batch mean stays the same. Obvious moves (a forced recapture) get fewer
+  simulations, unclear positions get more, and the total compute is unchanged.
+- `ptemp`: policy temperature on the priors (>1 flattens).
+
+Round 3 (`scripts/tune_search3.sh`), all net vs net with the tuned base on both sides: repetition-aware, adaptive and
+ptemp 1.4, each against tuned at 160 sims (200 games each, run in parallel), then 800 vs 400 simulations (100 games)
+to measure the gain from more search.
