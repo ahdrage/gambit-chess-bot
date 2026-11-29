@@ -1,10 +1,10 @@
 # Progress (auto-generated)
 
-Updated 2026-11-29 08:45 UTC by `scripts/build_progress_md.py`. The narrative, decisions and interpretation are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
+Updated 2026-11-29 09:17 UTC by `scripts/build_progress_md.py`. The narrative, decisions and interpretation are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
 
 ## Compute
 
-- Spent **180.7** of the 284.8 unit budget (63%), balance 226.15 at 2026-11-29 08:44 UTC; current burn 8.16 units/h.
+- Spent **185.5** of the 284.8 unit budget (65%), balance 221.39 at 2026-11-29 09:16 UTC; current burn 8.16 units/h.
 
 ## Training runs
 
@@ -16,7 +16,7 @@ Updated 2026-11-29 08:45 UTC by `scripts/build_progress_md.py`. The narrative, d
 | a-bias | d256 L8 | 6.8M | 12,000 | 25M | 1485 | 52.2% | 0.881 | done |
 | r2-main | d512 L12 | 39.1M | 230,000 | 236M | 1975 | 58.8% | 0.844 | done |
 | ft-gambit | d512 L12 | 39.1M | 60,000 | 61M | 1950 | 58.4% | 0.845 | done |
-| r3 | d512 L12 | 39.1M | 214,000 | 219M | 2000 | 58.7% | 0.850 | running (5230 pos/s) |
+| r3 | d512 L12 | 39.1M | 223,800 | 229M | 2025 | 59.0% | 0.849 | running (6905 pos/s) |
 
 Puzzle Elo: the puzzle rating solved 50% of the time by the network's top move alone (no search), on 3,878 Lichess puzzles rated 600–3000.
 
@@ -37,6 +37,7 @@ Puzzle Elo: the puzzle rating solved 50% of the time by the network's top move a
 | 160,000 | 164M | 1980 | 58.5% | 0.853 | 2026-11-29 06:22 |
 | 180,000 | 184M | 1990 | 58.7% | 0.851 | 2026-11-29 07:12 |
 | 200,000 | 205M | 2000 | 58.7% | 0.850 | 2026-11-29 08:01 |
+| 220,000 | 225M | 2025 | 59.0% | 0.849 | 2026-11-29 09:05 |
 
 ### ft-gambit
 
@@ -124,6 +125,9 @@ Stockfish 16 is used only as an opponent binary (UCI_LimitStrength, 0.1 s/move);
 
 | time (UTC) | A | B | games | A score | Elo A−B (95% CI) | draws | A sacrifices/game | A early deficit |
 |---|---|---|---|---|---|---|---|---|
+| 2026-11-29 09:16 | repetition-aware | tuned | 200 | 52.5% | +17 (-14, +50) | 56% | 0.70 | 22% |
+| 2026-11-29 09:15 | adaptive sims | tuned | 200 | 47.8% | -16 (-48, +17) | 55% | 0.69 | 22% |
+| 2026-11-29 09:02 | policy temp 1.4 | tuned | 200 | 54.0% | +28 (-3, +59) | 59% | 0.58 | 24% |
 | 2026-11-29 08:06 | r2 tuned 400 | Stockfish 16 full | 100 | 25.5% | -186 (-244, -137) | 41% | 1.09 | 31% |
 | 2026-11-29 07:14 | r2 tuned 400 bold | Stockfish 3190 | 100 | 54.0% | +28 (-15, +72) | 60% | 0.68 | 28% |
 | 2026-11-29 06:14 | r2 tuned search 400 | Stockfish 3190 | 100 | 57.5% | +53 (+12, +95) | 63% | 0.63 | 22% |
