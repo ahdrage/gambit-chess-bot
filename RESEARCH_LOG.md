@@ -330,3 +330,8 @@ New search options (`src/search.py`, off by default so earlier results stay repr
 Round 3 (`scripts/tune_search3.sh`), all net vs net with the tuned base on both sides: repetition-aware, adaptive and
 ptemp 1.4, each against tuned at 160 sims (200 games each, run in parallel), then 800 vs 400 simulations (100 games)
 to measure the gain from more search.
+
+**r2 tuned 400 sims vs full-strength Stockfish 16** (no strength limit, 1 thread, 16 MB hash, 0.1 s/move, 100 games):
+25.5%, −186 (−244, −137), 5 wins / 41 draws / 54 losses. The 1.09 "sacrifices" per game here are mostly material
+lost to Stockfish's tactics rather than chosen sacrifices. The rule only sees "2+ points down 3–6 plies later". An
+upper reference point: r2 holds full Stockfish to a draw or better in 46% of games, with five wins.
