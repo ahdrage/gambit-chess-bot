@@ -1,10 +1,10 @@
 # Progress (auto-generated)
 
-Updated 2026-11-29 09:17 UTC by `scripts/build_progress_md.py`. The narrative, decisions and interpretation are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
+Updated 2026-11-29 13:56 UTC by `scripts/build_progress_md.py`. The narrative, decisions and interpretation are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
 
 ## Compute
 
-- Spent **185.5** of the 284.8 unit budget (65%), balance 221.39 at 2026-11-29 09:16 UTC; current burn 8.16 units/h.
+- Spent **197.1** of the 284.8 unit budget (69%), balance 209.83 at 2026-11-29 13:56 UTC; current burn 0.0 units/h.
 
 ## Training runs
 
