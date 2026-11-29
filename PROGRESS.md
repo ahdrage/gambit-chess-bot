@@ -1,10 +1,10 @@
 # Progress (auto-generated)
 
-Updated 2026-11-29 02:40 UTC by `scripts/build_progress_md.py`. The narrative, decisions and interpretation are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
+Updated 2026-11-29 03:10 UTC by `scripts/build_progress_md.py`. The narrative, decisions and interpretation are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
 
 ## Compute
 
-- Spent **131.1** of the 284.8 unit budget (46%), balance 275.79 at 2026-11-29 02:39 UTC; current burn 8.16 units/h.
+- Spent **135.2** of the 284.8 unit budget (47%), balance 271.69 at 2026-11-29 03:09 UTC; current burn 8.16 units/h.
 
 ## Training runs
 
@@ -16,7 +16,7 @@ Updated 2026-11-29 02:40 UTC by `scripts/build_progress_md.py`. The narrative, d
 | a-bias | d256 L8 | 6.8M | 12,000 | 25M | 1485 | 52.2% | 0.881 | done |
 | r2-main | d512 L12 | 39.1M | 230,000 | 236M | 1975 | 58.8% | 0.844 | done |
 | ft-gambit | d512 L12 | 39.1M | 60,000 | 61M | 1950 | 58.4% | 0.845 | done |
-| r3 | d512 L12 | 39.1M | 69,000 | 71M | 1870 | 57.2% | 0.862 | running (6445 pos/s) |
+| r3 | d512 L12 | 39.1M | 81,600 | 84M | 1890 | 57.5% | 0.862 | running (7078 pos/s) |
 
 Puzzle Elo: the puzzle rating solved 50% of the time by the network's top move alone (no search), on 3,878 Lichess puzzles rated 600–3000.
 
@@ -30,6 +30,7 @@ Puzzle Elo: the puzzle rating solved 50% of the time by the network's top move a
 | 20,000 | 20M | 1925 | 57.0% | 0.865 | 2026-11-29 00:37 |
 | 40,000 | 41M | 1900 | 57.1% | 0.862 | 2026-11-29 01:27 |
 | 60,000 | 61M | 1870 | 57.2% | 0.862 | 2026-11-29 02:16 |
+| 80,000 | 82M | 1890 | 57.5% | 0.862 | 2026-11-29 03:06 |
 
 ### ft-gambit
 
@@ -117,6 +118,7 @@ Stockfish 16 is used only as an opponent binary (UCI_LimitStrength, 0.1 s/move);
 
 | time (UTC) | A | B | games | A score | Elo A−B (95% CI) | draws | A sacrifices/game | A early deficit |
 |---|---|---|---|---|---|---|---|---|
+| 2026-11-29 02:42 | ft-gambit 160 sims | r2 160 sims | 200 | 34.2% | -113 (-150, -79) | 46% | 0.65 | 28% |
 | 2026-11-29 02:01 | ft-gambit no search | r2 no search | 200 | 44.5% | -38 (-74, -3) | 46% | 0.71 | 31% |
 | 2026-11-29 02:00 | fpu -0.5 | fpu -0.2 | 200 | 52.5% | +17 (-19, +54) | 44% | 0.55 | 22% |
 | 2026-11-29 01:18 | c_puct 2.5 | c_puct 1.5 | 200 | 29.0% | -156 (-200, -115) | 31% | 1.03 | 30% |
