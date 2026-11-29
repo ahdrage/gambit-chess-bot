@@ -375,3 +375,26 @@ about 12.2 A100 hours, so the VM can run the full window; no new long job starts
 - Policy temperature 1.4 is not adopted: the interval includes zero and it costs style.
 - The r3 Stockfish ladder overnight therefore uses reuse + c_puct 1.0 + repetition-aware search, one small change
   from r2's tuned ladder (+17 ± 32 in self-play).
+
+## Lost VM: r3 and the overnight results (29 Nov)
+
+The A100 VM was shut down at about 10:45 UTC, almost exactly 24 hours after it was created. Colab ends a runtime after
+at most 24 hours, and the overnight plan did not account for that. With the local machine offline from about 09:30
+UTC, nothing after that was synced, so the VM took with it:
+- **the finished r3 checkpoint** (its last synced eval: puzzle Elo **2,025** at 220k steps, +50 over r2; top-1 59.0%);
+- the overnight queue: r3 vs r2, the policy-style fine-tune ft-r3, the r3 Stockfish ladder, the 800 vs 400 simulation
+  test and the timing benchmark.
+
+Billing stopped with the VM, so the overnight loss cost about 10 units, not 100. r2, ft-gambit, every search-tuning
+result and r3's metrics up to 223.8k steps are safe.
+
+**Lessons, now part of the setup:**
+- Plan every VM job inside 24 hours from the VM's creation.
+- Copy each checkpoint off the VM as soon as it is written (`scripts/pull_ckpts.sh`), not only metrics.
+- Never let a finished model exist only on the VM.
+
+**r3b (redo, shorter):** init r2 final, the same 16 fresh Elite months (2022-08 to 2023-11, rebuilt on the new VM),
+120k steps instead of 240k, peak learning rate 1e-4 instead of 2e-4 to avoid r3's early dip (r3 lost 105 puzzle Elo
+in its first 60k steps before recovering), cosine to 2e-5 (`scripts/start_r3b.sh`). About 5 hours on an A100. At
+13:45–14:10 UTC Colab had no A100 (and no G4) to assign; H100 is not available on this account. A retry loop requests
+one every 2 minutes (`scripts/get_a100.sh`).
