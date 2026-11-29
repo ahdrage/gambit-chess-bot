@@ -359,3 +359,19 @@ about 12.2 A100 hours, so the VM can run the full window; no new long job starts
    0.1 s per move.
 8. r3 at 800 sims vs full Stockfish if 800 beat 400 by at least +30 on r2; then 200 games vs SF 3190 for a tighter
    interval, if it can start before 19:00 UTC.
+
+**Round 3 results** (side A changed, both sides reuse + c_puct 1.0, 160 sims, 200 games):
+
+| side A | score | Elo (95% CI) | draws | sacrifices/game A vs B |
+|---|---|---|---|---|
+| repetition-aware | 52.5% | +17 (−14, +50) | 56% | 0.71 vs 0.71 |
+| adaptive simulations | 47.8% | −16 (−48, +17) | 55% | 0.69 vs 0.66 |
+| policy temperature 1.4 | 54.0% | +28 (−3, +59) | 59% | 0.58 vs 0.77 |
+
+- **Repetition-aware search is adopted.** It fixes a correctness bug, its estimate is positive and it costs no style.
+  The overnight rule was changed before it ran: a bug fix is kept unless its estimate is negative.
+- Adaptive simulations (by top prior) do not help. The top prior is probably a poor sharpness signal: positions where
+  the policy is confident but wrong are exactly where search matters. Dropped.
+- Policy temperature 1.4 is not adopted: the interval includes zero and it costs style.
+- The r3 Stockfish ladder overnight therefore uses reuse + c_puct 1.0 + repetition-aware search, one small change
+  from r2's tuned ladder (+17 ± 32 in self-play).
