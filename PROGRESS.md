@@ -1,10 +1,10 @@
 # Progress (auto-generated)
 
-Updated 2026-11-30 01:21 UTC by `scripts/build_progress_md.py`. The narrative, decisions and interpretation are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
+Updated 2026-11-30 01:51 UTC by `scripts/build_progress_md.py`. The narrative, decisions and interpretation are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
 
 ## Compute
 
-- Spent **233.6** of the 284.8 unit budget (82%), balance 173.28 at 2026-11-30 01:19 UTC; current burn 8.16 units/h.
+- Spent **237.7** of the 284.8 unit budget (83%), balance 169.19 at 2026-11-30 01:49 UTC; current burn 8.16 units/h.
 
 ## Training runs
 
@@ -17,7 +17,7 @@ Updated 2026-11-30 01:21 UTC by `scripts/build_progress_md.py`. The narrative, d
 | r2-main | d512 L12 | 39.1M | 230,000 | 236M | 1975 | 58.8% | 0.844 | done |
 | ft-gambit | d512 L12 | 39.1M | 60,000 | 61M | 1950 | 58.4% | 0.845 | done |
 | r3 | d512 L12 | 39.1M | 223,800 | 229M | 2025 | 59.0% | 0.849 | running (6905 pos/s) |
-| r3b | d512 L12 | 39.1M | 118,000 | 121M | 1985 | 58.9% | 0.846 | running (8224 pos/s) |
+| r3b | d512 L12 | 39.1M | 120,000 | 123M | 2000 | 59.0% | 0.845 | done |
 
 Puzzle Elo: the puzzle rating solved 50% of the time by the network's top move alone (no search), on 3,878 Lichess puzzles rated 600–3000.
 
@@ -33,6 +33,7 @@ Puzzle Elo: the puzzle rating solved 50% of the time by the network's top move a
 | 60,000 | 61M | 2000 | 58.4% | 0.851 | 2026-11-29 23:20 |
 | 80,000 | 82M | 1965 | 58.7% | 0.847 | 2026-11-30 00:01 |
 | 100,000 | 102M | 1985 | 58.9% | 0.846 | 2026-11-30 00:43 |
+| 120,000 | 123M | 2000 | 59.0% | 0.845 | 2026-11-30 01:25 |
 
 ### r3
 
@@ -137,6 +138,7 @@ Stockfish 16 is used only as an opponent binary (UCI_LimitStrength, 0.1 s/move);
 
 | time (UTC) | A | B | games | A score | Elo A−B (95% CI) | draws | A sacrifices/game | A early deficit |
 |---|---|---|---|---|---|---|---|---|
+| 2026-11-30 01:25 | r3b no search | r2 no search | 200 | 51.5% | +10 (-28, +49) | 38% | 0.69 | 19% |
 | 2026-11-29 09:16 | repetition-aware | tuned | 200 | 52.5% | +17 (-14, +50) | 56% | 0.70 | 22% |
 | 2026-11-29 09:15 | adaptive sims | tuned | 200 | 47.8% | -16 (-48, +17) | 55% | 0.69 | 22% |
 | 2026-11-29 09:02 | policy temp 1.4 | tuned | 200 | 54.0% | +28 (-3, +59) | 59% | 0.58 | 24% |
