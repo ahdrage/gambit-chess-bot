@@ -117,6 +117,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path in ("/", "/index.html"):
             self.send(200, open(os.path.join(ROOT, "play", "index.html"), "rb").read(), "text/html; charset=utf-8")
+        elif self.path in ("/replay", "/replay.html"):
+            self.send(200, open(os.path.join(ROOT, "play", "replay.html"), "rb").read(), "text/html; charset=utf-8")
+        elif self.path.startswith("/games/") and self.path.endswith(".json"):
+            name = os.path.basename(self.path)  # no directories: only files in play/games/
+            p = os.path.join(ROOT, "play", "games", name)
+            if os.path.exists(p):
+                self.send(200, open(p, "rb").read())
+            else:
+                self.send(404, {"error": "not found"})
         elif self.path == "/api/models":
             self.send(200, [{"name": k, "desc": v} for k, v in MODELS.items() if ckpt_path(k)])
         else:

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gambit bot games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #fff; --ink: #1c1b19; --muted: #6b6a66; --line: #e3e1dc;
+    --light: #eeeed2; --dark: #769656; --last: rgba(205, 210, 60, .5); --sac: rgba(235, 104, 52, .55);
+    --check: radial-gradient(circle, rgba(230, 40, 30, .9) 0%, rgba(230, 40, 30, .35) 55%, transparent 75%);
+    --accent: #2a78d6; --hot: #d95926;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1a1a19; --panel: #232321; --ink: #f0efec; --muted: #a3a29b; --line: #34332f; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  main { display: flex; gap: 28px; padding: 28px; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+  .left { width: min(78vh, 92vw, 620px); }
+  #board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); aspect-ratio: 1;
+           border-radius: 6px; overflow: hidden; box-shadow: 0 6px 24px rgba(0, 0, 0, .18); user-select: none; }
+  .sq { position: relative; min-width: 0; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .sq.l { background: var(--light); } .sq.d { background: var(--dark); }
+  .sq.last::before, .sq.sac::before { content: ""; position: absolute; inset: 0; }
+  .sq.last::before { background: var(--last); } .sq.sac::before { background: var(--sac); }
+  .sq.check { background-image: var(--check); }
+  .pc { position: relative; font-size: min(7.4vh, 8.6vw, 58px); line-height: 1;
+        font-family: "Apple Symbols", "Segoe UI Symbol", "DejaVu Sans", serif; }
+  .pc.w { color: #fff; -webkit-text-stroke: 1.4px #222; text-shadow: 0 2px 2px rgba(0, 0, 0, .25); }
+  .pc.b { color: #1c1b19; text-shadow: 0 2px 2px rgba(0, 0, 0, .25); }
+  .coord { position: absolute; font-size: 11px; font-weight: 600; }
+  .coord.f { right: 4px; bottom: 2px; } .coord.r { left: 4px; top: 2px; }
+  .sq.l .coord { color: var(--dark); } .sq.d .coord { color: var(--light); }
+  .nav { display: flex; gap: 8px; margin-top: 14px; }
+  .nav button { flex: 1; font: inherit; font-size: 18px; padding: 8px; border-radius: 7px; border: 1px solid var(--line);
+                background: var(--panel); color: var(--ink); cursor: pointer; }
+  #comment { margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line);
+             min-height: 66px; }
+  #comment b { color: var(--hot); }
+  aside { width: 340px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  h1 { font-size: 17px; margin: 0 0 4px; } .sub { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  select { font: inherit; width: 100%; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--line);
+           background: var(--bg); color: var(--ink); }
+  #info { color: var(--muted); font-size: 13px; margin: 10px 0; }
+  #moves { max-height: 52vh; overflow: auto; font: 13px/1.7 ui-monospace, Menlo, monospace;
+           display: grid; grid-template-columns: 34px 1fr 1fr; }
+  #moves .n { color: var(--muted); }
+  #moves .m { cursor: pointer; padding: 0 4px; border-radius: 4px; }
+  #moves .m:hover { background: var(--bg); }
+  #moves .m.cur { background: var(--accent); color: #fff; }
+  #moves .m.s { color: var(--hot); font-weight: 700; }
+  #moves .m.s.cur { color: #fff; }
+  #mat { height: 46px; width: 100%; margin-top: 8px; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <div class="left">
+    <div id="board"></div>
+    <div class="nav">
+      <button id="first" title="Start (Home)">⏮</button><button id="prev" title="Back (←)">◀</button>
+      <button id="play" title="Auto-play (space)">▶︎ Play</button>
+      <button id="next" title="Forward (→)">▶</button><button id="last" title="End (End)">⏭</button>
+      <button id="flip" title="Flip board (f)">⇅</button>
+    </div>
+    <div id="comment"></div>
+  </div>
+  <aside>
+    <h1>Self-play games</h1>
+    <p class="sub">The bot playing itself, ranked by sacrifices. Orange moves are sacrifices.</p>
+    <select id="game"></select>
+    <div id="info"></div>
+    <svg id="mat" viewBox="0 0 300 46" preserveAspectRatio="none"></svg>
+    <div class="hint">Material balance (white's view) over the game; the line marks the current move.</div>
+    <div id="moves" style="margin-top:12px"></div>
+    <p class="hint">Keys: ← → step, Home/End, space auto-play, f flip. <a href="/">Play against the bot</a></p>
+  </aside>
+</main>
+<script>
+const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+const $ = id => document.getElementById(id);
+let games = [], g = null, ply = 0, flipped = false, timer = null;
+
+function parseFen(fen) {
+  const [rows, turn] = fen.split(" "), sq = {};
+  rows.split("/").forEach((row, i) => {
+    let f = 0;
+    for (const c of row) { if (/\d/.test(c)) { f += +c; continue; } sq["abcdefgh"[f] + (8 - i)] = c; f++; }
+  });
+  return { sq, turn };
+}
+
+function render() {
+  const { sq, turn } = parseFen(g.fens[ply]), el = $("board");
+  el.innerHTML = "";
+  const mv = ply > 0 ? g.moves[ply - 1] : null, sacSet = new Set(g.sacs.map(s => s.ply + 1));
+  const inCheck = g.sans[ply - 1] && /[+#]/.test(g.sans[ply - 1]);
+  for (let i = 0; i < 64; i++) {
+    const r = flipped ? 7 - Math.floor(i / 8) : Math.floor(i / 8), f = flipped ? 7 - (i % 8) : i % 8;
+    const name = "abcdefgh"[f] + "87654321"[r], d = document.createElement("div");
+    d.className = "sq " + ((r + f) % 2 ? "d" : "l");
+    if (mv && (mv.slice(0, 2) === name || mv.slice(2, 4) === name)) d.classList.add(sacSet.has(ply) ? "sac" : "last");
+    const p = sq[name];
+    if (p) {
+      if (inCheck && p === (turn === "w" ? "K" : "k")) d.classList.add("check");
+      const s = document.createElement("span");
+      s.className = "pc " + (p === p.toUpperCase() ? "w" : "b");
+      s.textContent = GLYPH[p.toLowerCase()] + "︎";
+      d.appendChild(s);
+    }
+    if (i % 8 === 0) d.insertAdjacentHTML("beforeend", `<span class="coord r">${"87654321"[r]}</span>`);
+    if (Math.floor(i / 8) === 7) d.insertAdjacentHTML("beforeend", `<span class="coord f">${"abcdefgh"[f]}</span>`);
+    el.appendChild(d);
+  }
+  document.querySelectorAll("#moves .m").forEach(m => m.classList.toggle("cur", +m.dataset.p === ply));
+  const cur = document.querySelector("#moves .m.cur");
+  if (cur) cur.scrollIntoView({ block: "nearest" });
+  const c = (g.comments || {})[ply], sac = g.sacs.find(s => s.ply + 1 === ply);
+  const moveName = ply ? `${Math.floor((ply - 1) / 2) + 1}${(ply - 1) % 2 ? "..." : "."}${g.sans[ply - 1]}` : "Start";
+  $("comment").innerHTML = `<b>${moveName}</b>` + (sac && !c ? ` — sacrifice: gives up ${sac.drop} point${sac.drop > 1 ? "s" : ""} of material.` : "") +
+    (c ? ` — ${c}` : "") + (ply === g.fens.length - 1 ? ` <br>Result: ${g.result}${g.mate ? " (checkmate)" : ""}.` : "");
+  drawMat();
+}
+
+function drawMat() {
+  const b = g.balance, n = b.length - 1, mx = Math.max(4, ...b.map(Math.abs));
+  const x = i => (i / n) * 300, y = v => 23 - (v / mx) * 21;
+  const pts = b.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  $("mat").innerHTML = `<line x1="0" y1="23" x2="300" y2="23" stroke="currentColor" opacity=".2"/>` +
+    `<polyline points="${pts}" fill="none" stroke="#2a78d6" stroke-width="1.5" vector-effect="non-scaling-stroke"/>` +
+    g.sacs.map(s => `<circle cx="${x(s.ply + 1)}" cy="${y(b[s.ply + 1])}" r="2.5" fill="#d95926"/>`).join("") +
+    `<line x1="${x(ply)}" y1="0" x2="${x(ply)}" y2="46" stroke="#d95926" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+}
+
+function load(k) {
+  g = games[k]; ply = 0; stop();
+  const sacPlies = new Set(g.sacs.map(s => s.ply));
+  $("info").innerHTML = `${g.title ? `<b>${g.title}</b><br>` : ""}${g.result}${g.mate ? ", checkmate" : ""} · ${Math.ceil(g.plies / 2)} moves · ` +
+    `${g.sacs.length} sacrifices · ${g.model}, ${g.sims} simulations per move`;
+  const el = $("moves"); el.innerHTML = "";
+  g.sans.forEach((s, i) => {
+    if (i % 2 === 0) el.insertAdjacentHTML("beforeend", `<span class="n">${i / 2 + 1}.</span>`);
+    el.insertAdjacentHTML("beforeend", `<span class="m${sacPlies.has(i) ? " s" : ""}" data-p="${i + 1}">${s}</span>`);
+  });
+  el.querySelectorAll(".m").forEach(m => m.onclick = () => { stop(); ply = +m.dataset.p; render(); });
+  render();
+}
+
+const go = p => { ply = Math.max(0, Math.min(g.fens.length - 1, p)); render(); };
+function stop() { if (timer) { clearInterval(timer); timer = null; $("play").textContent = "▶︎ Play"; } }
+function toggle() {
+  if (timer) return stop();
+  if (ply === g.fens.length - 1) ply = 0;
+  timer = setInterval(() => { if (ply >= g.fens.length - 1) stop(); else go(ply + 1); }, 1100);
+  $("play").textContent = "❚❚ Pause";
+}
+$("first").onclick = () => { stop(); go(0); }; $("last").onclick = () => { stop(); go(1e9); };
+$("prev").onclick = () => { stop(); go(ply - 1); }; $("next").onclick = () => { stop(); go(ply + 1); };
+$("play").onclick = toggle; $("flip").onclick = () => { flipped = !flipped; render(); };
+$("game").onchange = e => load(+e.target.value);
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT") return;
+  const k = { ArrowLeft: () => go(ply - 1), ArrowRight: () => go(ply + 1), Home: () => go(0), End: () => go(1e9),
+              " ": toggle, f: () => { flipped = !flipped; render(); } }[e.key];
+  if (k) { e.preventDefault(); if (e.key !== " ") stop(); k(); }
+});
+
+(async () => {
+  games = await (await fetch("/games/featured.json")).json();
+  $("game").innerHTML = games.map((x, i) => `<option value="${i}">${x.title || `Game ${i + 1}`} — ${x.result}, ${x.sacs.length} sacrifices</option>`).join("");
+  load(0);
+})();
+</script>
+</body>
+</html>
