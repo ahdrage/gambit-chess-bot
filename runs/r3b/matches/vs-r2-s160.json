@@ -1,0 +1,55 @@
+{
+ "games": 200,
+ "score_a": 0.5825,
+ "elo_a_minus_b": 57.85577995137427,
+ "elo_ci": [
+  17.117837261410376,
+  100.24161669886347
+ ],
+ "draw_rate": 0.275,
+ "avg_plies": 158.29,
+ "style": {
+  "a": {
+   "sacs_per_game": 0.805,
+   "early_deficit_rate": 0.215,
+   "win_rate": 0.445,
+   "loss_rate": 0.28,
+   "mates_per_game": 0.445
+  },
+  "b": {
+   "sacs_per_game": 1.075,
+   "early_deficit_rate": 0.24,
+   "win_rate": 0.28,
+   "loss_rate": 0.445,
+   "mates_per_game": 0.28
+  }
+ },
+ "seconds": 4045.6969571113586,
+ "a": "/content/runs/r3b/ckpt_final.pt",
+ "b": "/content/runs/r2-main/ckpt_final.pt",
+ "sims": 160,
+ "sims_b": 160,
+ "style_a": "aggressive",
+ "style_b": "aggressive",
+ "opts": {
+  "a": {
+   "c_puct": 1.0,
+   "fpu": -0.2,
+   "reuse": true,
+   "rep": true,
+   "ptemp": 1.0,
+   "adaptive": false
+  },
+  "b": {
+   "c_puct": 1.0,
+   "fpu": -0.2,
+   "reuse": true,
+   "rep": true,
+   "ptemp": 1.0,
+   "adaptive": false
+  }
+ },
+ "label_a": "r3b tuned 160",
+ "label_b": "r2 tuned 160",
+ "time": "2026-11-30T02:33:19Z"
+}

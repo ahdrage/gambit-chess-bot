@@ -1,10 +1,10 @@
 # Progress (auto-generated)
 
-Updated 2026-11-30 02:21 UTC by `scripts/build_progress_md.py`. The narrative, decisions and interpretation are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
+Updated 2026-11-30 02:51 UTC by `scripts/build_progress_md.py`. The narrative, decisions and interpretation are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
 
 ## Compute
 
-- Spent **241.8** of the 284.8 unit budget (85%), balance 165.12 at 2026-11-30 02:19 UTC; current burn 8.16 units/h.
+- Spent **246.5** of the 284.8 unit budget (87%), balance 160.36 at 2026-11-30 02:49 UTC; current burn 8.16 units/h.
 
 ## Training runs
 
@@ -138,6 +138,8 @@ Stockfish 16 is used only as an opponent binary (UCI_LimitStrength, 0.1 s/move);
 
 | time (UTC) | A | B | games | A score | Elo A−B (95% CI) | draws | A sacrifices/game | A early deficit |
 |---|---|---|---|---|---|---|---|---|
+| 2026-11-30 02:39 | ft-r3b no search | r3b no search | 200 | 55.8% | +40 (+1, +81) | 32% | 0.80 | 26% |
+| 2026-11-30 02:33 | r3b tuned 160 | r2 tuned 160 | 200 | 58.2% | +58 (+17, +100) | 28% | 0.81 | 22% |
 | 2026-11-30 01:25 | r3b no search | r2 no search | 200 | 51.5% | +10 (-28, +49) | 38% | 0.69 | 19% |
 | 2026-11-29 09:16 | repetition-aware | tuned | 200 | 52.5% | +17 (-14, +50) | 56% | 0.70 | 22% |
 | 2026-11-29 09:15 | adaptive sims | tuned | 200 | 47.8% | -16 (-48, +17) | 55% | 0.69 | 22% |
