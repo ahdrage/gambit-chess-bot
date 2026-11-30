@@ -1,1 +1,17 @@
 08:14:28 start 2022-07 2022-06 2022-05 2022-04 2022-03 2022-02 2022-01 2021-12 2021-11 2021-10 2021-09 2021-08 2021-07 2021-06 2021-05 2021-04
+08:15:07 filtered 2022-07
+08:16:23 filtered 2022-06
+08:18:31 sharded 2022-07 [shards] DONE 29,557,659 positions in 204s; shards train=8 val=1
+08:19:54 filtered 2022-05
+08:22:03 sharded 2022-06 [shards] DONE 28,327,075 positions in 212s; shards train=7 val=1
+08:23:23 filtered 2022-04
+08:25:41 sharded 2022-05 [shards] DONE 29,623,814 positions in 217s; shards train=8 val=1
+08:27:04 filtered 2022-03
+08:29:09 sharded 2022-04 [shards] DONE 28,089,815 positions in 207s; shards train=7 val=1
+08:30:35 filtered 2022-02
+08:32:54 sharded 2022-03 [shards] DONE 30,280,488 positions in 225s; shards train=8 val=1
+08:34:43 filtered 2022-01
+08:36:47 sharded 2022-02 [shards] DONE 31,272,953 positions in 233s; shards train=8 val=1
+08:38:36 filtered 2021-12
+08:41:41 sharded 2022-01 [shards] DONE 39,987,175 positions in 294s; shards train=10 val=1
+08:45:27 filtered 2021-11
