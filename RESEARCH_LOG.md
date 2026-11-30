@@ -512,3 +512,9 @@ Lc0 blog "Transformer Progress" (Feb 2024), Ruoss et al., Grandmaster-Level Ches
 Li & Jiang, Tracking vs. Deciding (arXiv 2603.29761), Schrittwieser et al., MuZero Unplugged (arXiv 2104.06294),
 Danihelka et al., Policy Improvement by Planning with Gumbel (ICLR 2022), Wu, Accelerating Self-Play Learning in Go
 (arXiv 1902.10565), Zhang et al., ALLIE (ICLR 2025).
+
+**Checkpoint averaging added to the r4 queue.** `scripts/avg_ckpts.py` takes the element-wise mean of checkpoints.
+A free local check on r3b (mean of 40k, 80k and 120k steps): puzzle Elo 2,005, the same as r3b final (2,005 on the
+Mac's MPS). So averaging does not hurt; whether it helps needs a match. For r4, the mean of 60k, 80k and 100k is built
+on the Mac (`scripts/ship_swa_r4.sh`), uploaded to the L4 in chunks with a SHA-256 check, and played against r4 at
+160 sims (200 games) before the 800-sim Stockfish match. Extra cost about 3–4 units.

@@ -7,7 +7,7 @@ cd /content
 LAST_START=$(( $(date -u +%s) + 13 * 1800 ))
 VAL=$(ls data/shards/elite-2025-11/val_*.npy.zst | head -1)
 R4=runs/r4/ckpt_final.pt; R3=runs/r3b/ckpt_final.pt; FT=runs/ft-r3b/ckpt_final.pt
-M=runs/r4/matches; mkdir -p $M
+M=runs/r4/matches; mkdir -p $M parts_swa
 FA="--reuse-a 1 --cpuct-a 1.0 --rep-a 1"; FB="--reuse-b 1 --cpuct-b 1.0 --rep-b 1"
 W=$(( $(nproc) - 2 )); [ $W -lt 4 ] && W=4
 P=joblogs/eval-progress.log
@@ -33,6 +33,17 @@ for lvl in 2100 2500; do
   sf --a $R4 --b stockfish:$lvl --sims 1 --label-a "r4 no search" --label-b "Stockfish $lvl" --out $M/sf$lvl-nosearch.json
   log "r4 no search vs SF $lvl: $(res $M/sf$lvl-nosearch.json)"
 done
+# checkpoint averaging: r4-swa (mean of r4 at 60k, 80k, 100k) is built on the Mac and uploaded in chunks while the
+# queue runs (scripts/ship_swa_r4.sh); parts_swa/READY holds its SHA-256.
+for i in $(seq 1 60); do [ -f parts_swa/READY ] && break; sleep 60; done
+if [ -f parts_swa/READY ] && time_ok "r4-swa vs r4"; then
+  SWA=runs/r4/ckpt_swa.pt
+  cat parts_swa/swa.part.* > $SWA
+  if sha256sum $SWA | grep -q "^$(cat parts_swa/READY)"; then
+    nvn --a $SWA --b $R4 --openings 100 --sims 160 $FA $FB --label-a "r4-swa tuned 160" --label-b "r4 tuned 160" --out $M/swa-vs-r4-s160.json
+    log "r4-swa vs r4 160 sims: $(res $M/swa-vs-r4-s160.json)"
+  else log "r4-swa checksum mismatch, skipped"; fi
+else log "r4-swa not available, skipped"; fi
 python scripts/bench_search.py $R4 400 rep > $M/bench-s400-l4.json 2>/dev/null; log "bench 400 (L4): $(cat $M/bench-s400-l4.json)"
 if time_ok "r4 800 vs SF full"; then
   sf --a $R4 --b stockfish:full --sims 800 $FA --label-a "r4 tuned 800" --label-b "Stockfish full" --out $M/sffull-s800-best.json
