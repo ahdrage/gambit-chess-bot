@@ -39,6 +39,7 @@
   #comment { margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line);
              min-height: 66px; }
   #comment b { color: var(--hot); }
+  #comment .wdl { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
   aside { width: 340px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
   h1 { font-size: 17px; margin: 0 0 4px; } .sub { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
   select { font: inherit; width: 100%; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--line);
@@ -122,7 +123,9 @@ function render() {
   const c = (g.comments || {})[ply], sac = g.sacs.find(s => s.ply + 1 === ply);
   const moveName = ply ? `${Math.floor((ply - 1) / 2) + 1}${(ply - 1) % 2 ? "..." : "."}${g.sans[ply - 1]}` : "Start";
   $("comment").innerHTML = `<b>${moveName}</b>` + (sac && !c ? ` — sacrifice: gives up ${sac.drop} point${sac.drop > 1 ? "s" : ""} of material.` : "") +
-    (c ? ` — ${c}` : "") + (ply === g.fens.length - 1 ? ` <br>Result: ${g.result}${g.mate ? " (checkmate)" : ""}.` : "");
+    (c ? ` — ${c}` : "") + (ply === g.fens.length - 1 ? ` <br>Result: ${g.result}${g.mate ? " (checkmate)" : ""}.` : "") +
+    (g.wdl_white ? `<div class="wdl">Bot's own estimate (network, no search): White wins ${Math.round(100 * g.wdl_white[ply][0])}% · ` +
+      `draw ${Math.round(100 * g.wdl_white[ply][1])}% · Black wins ${Math.round(100 * g.wdl_white[ply][2])}%</div>` : "");
   drawMat();
 }
 

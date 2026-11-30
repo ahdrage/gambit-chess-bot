@@ -67,6 +67,9 @@ python play/server.py                                         # then open http:/
 Pick the model, how much it searches per move (400 simulations take about 2 s on an M-series Mac), and your colour.
 The page shows what the bot considered and its win/draw/loss estimate.
 
+`http://localhost:8765/replay` replays annotated self-play games (`play/games/featured.json`), picked from 128 games of
+ft-r3b against itself (`play/selfplay.py`, ranked by `play/find_sacs.py`, then chosen and annotated by hand).
+
 ## Ground rules
 
 - **Clean-room.** No source code of any open-source chess engine was read. The design comes from general ML and chess

@@ -22,3 +22,4 @@ runs/*/.latest_name
 *.tmp
 STOP_PUBLISHING
 logs/.seen/
+play/games/best.json

@@ -1,7 +1,8 @@
 """Rank self-play games by how sacrificial and decisive they are, and write the best for the replay page.
 
 A sacrifice: the mover's material balance drops by 2+ points with that move and stays at least 2 below its
-level before the move for the next 6 plies (so a trade or a recapture does not count). The score favours the
+level before the move for the next 6 plies (so a trade or a recapture does not count). Only while at least 30
+points of pieces (excluding pawns) are on the board, and not when a promotion happens in that window. The score favours the
 eventual winner's sacrifices (by size), how far behind on material the winner was, and checkmate finishes.
 python play/find_sacs.py play/games/selfplay-ft-r3b.jsonl --top 12
 """
@@ -14,6 +15,7 @@ import chess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
+from encoding import PIECE_VALUE  # noqa: E402
 from match import material_balance  # noqa: E402
 
 NAMES = {1: "pawn", 3: "minor piece", 5: "rook", 9: "queen"}
@@ -21,10 +23,12 @@ NAMES = {1: "pawn", 3: "minor piece", 5: "rook", 9: "queen"}
 
 def analyse(rec):
     b = chess.Board()
-    bal, fens, sans = [material_balance(b, chess.WHITE)], [b.fen()], []
+    bal, fens, sans, promo, pieces = [material_balance(b, chess.WHITE)], [b.fen()], [], [], []
     for u in rec["moves"]:
         mv = chess.Move.from_uci(u)
         sans.append(b.san(mv))
+        promo.append(mv.promotion is not None)
+        pieces.append(sum(PIECE_VALUE[p.piece_type] for p in b.piece_map().values() if p.piece_type != chess.PAWN))
         b.push(mv)
         bal.append(material_balance(b, chess.WHITE))
         fens.append(b.fen())
@@ -36,13 +40,17 @@ def analyse(rec):
         nxt = [sign * x for x in bal[i + 1 : i + 8]]
         if len(nxt) < 7 and not (b.is_checkmate() and i + len(nxt) == n):
             continue
+        if pieces[i] < 30 or any(promo[i : i + 8]):  # middlegame only; a promotion is not a sacrifice
+            continue
         drop = before - max(nxt[1:]) if len(nxt) > 1 else before - nxt[0]
         if drop >= 2 and (not sacs or sacs[-1]["ply"] < i - 1 or sacs[-1]["side"] != sign):
             sacs.append({"ply": i, "side": sign, "drop": drop, "san": sans[i]})
     res = rec["result"]
     winner = 1 if res == "1-0" else -1 if res == "0-1" else 0
     win_sacs = [s for s in sacs if s["side"] == winner]
-    deficit = max([0] + [-winner * x for x in bal]) if winner else 0  # how far behind the winner ever was
+    # how far behind the winner was in the middlegame (endgame promotion races excluded)
+    # (a deficit counts only if it lasts 4 plies, so the middle of an exchange is not one)
+    deficit = max([0] + [min(-winner * x for x in bal[i + 1 : i + 5]) for i in range(n - 4) if pieces[i] >= 30]) if winner else 0
     mate = res != "1/2-1/2" and rec.get("termination") == "checkmate"
     score = (sum(s["drop"] for s in win_sacs) + 1.5 * deficit + (6 if mate else 0) + 2 * len(win_sacs)
              - max(0, n - 120) * 0.05) if winner else 0.3 * sum(s["drop"] for s in sacs)
