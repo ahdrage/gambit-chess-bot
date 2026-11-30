@@ -518,3 +518,6 @@ A free local check on r3b (mean of 40k, 80k and 120k steps): puzzle Elo 2,005, t
 Mac's MPS). So averaging does not hurt; whether it helps needs a match. For r4, the mean of 60k, 80k and 100k is built
 on the Mac (`scripts/ship_swa_r4.sh`), uploaded to the L4 in chunks with a SHA-256 check, and played against r4 at
 160 sims (200 games) before the 800-sim Stockfish match. Extra cost about 3–4 units.
+
+**Correction (2026-11-30, 11:40 UTC):** `train.py` keeps a named checkpoint only every second `--ckpt-every` (every
+40k steps here), so r4 has no 60k checkpoint. The averaging test now uses the mean of r4 at 80k and the final 100k.

@@ -33,7 +33,7 @@ for lvl in 2100 2500; do
   sf --a $R4 --b stockfish:$lvl --sims 1 --label-a "r4 no search" --label-b "Stockfish $lvl" --out $M/sf$lvl-nosearch.json
   log "r4 no search vs SF $lvl: $(res $M/sf$lvl-nosearch.json)"
 done
-# checkpoint averaging: r4-swa (mean of r4 at 60k, 80k, 100k) is built on the Mac and uploaded in chunks while the
+# checkpoint averaging: r4-swa (mean of r4 at 80k and 100k) is built on the Mac and uploaded in chunks while the
 # queue runs (scripts/ship_swa_r4.sh); parts_swa/READY holds its SHA-256.
 for i in $(seq 1 60); do [ -f parts_swa/READY ] && break; sleep 60; done
 if [ -f parts_swa/READY ] && time_ok "r4-swa vs r4"; then
