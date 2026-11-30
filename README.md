@@ -25,6 +25,7 @@ Everything here is logged as it happens:
 | r2 at 120k steps (123M positions) | 2,178 ± 57 | 2,683 ± 56 | 2,865 ± 68 | – |
 | r2 final (236M positions) | 2,302 ± 56 | – | 3,004 ± 71 | – |
 | r2 final (+ tuned search) | – | – | 3,137 ± 53 | 25.5% (5 W / 41 D) |
+| r3b (359M positions) | – | – | 3,260 ± 69 | – |
 
 Each number is a single rating fitted to all of that milestone's matches against Stockfish 16 at fixed `UCI_Elo`
 levels (`UCI_LimitStrength`, 0.1 s/move, 100 games per match), ± a 95% interval. These are engine ratings on
