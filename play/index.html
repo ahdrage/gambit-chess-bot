@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Play the gambit bot</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #fff; --ink: #1c1b19; --muted: #6b6a66; --line: #e3e1dc;
+    --light: #eeeed2; --dark: #769656; --sel: rgba(255, 213, 0, .55); --last: rgba(205, 210, 60, .5);
+    --check: radial-gradient(circle, rgba(230, 40, 30, .9) 0%, rgba(230, 40, 30, .35) 55%, transparent 75%);
+    --accent: #2a78d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1a1a19; --panel: #232321; --ink: #f0efec; --muted: #a3a29b; --line: #34332f; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  main { display: flex; gap: 28px; padding: 28px; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+  .boardwrap { position: relative; width: min(82vh, 92vw, 640px); }
+  #board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); aspect-ratio: 1; border-radius: 6px; overflow: hidden;
+           box-shadow: 0 6px 24px rgba(0, 0, 0, .18); user-select: none; }
+  .sq { position: relative; min-width: 0; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .sq.l { background: var(--light); } .sq.d { background: var(--dark); }
+  .sq.last::before, .sq.sel::before { content: ""; position: absolute; inset: 0; }
+  .sq.last::before { background: var(--last); } .sq.sel::before { background: var(--sel); }
+  .sq.check { background-image: var(--check); }
+  .sq .dot { position: absolute; width: 30%; height: 30%; border-radius: 50%; background: rgba(0, 0, 0, .2); }
+  .sq .ring { position: absolute; inset: 4%; border-radius: 50%; border: 6px solid rgba(0, 0, 0, .2); }
+  .pc { position: relative; font-size: min(7.6vh, 8.6vw, 60px); line-height: 1; pointer-events: none;
+        font-family: "Apple Symbols", "Segoe UI Symbol", "DejaVu Sans", serif; }
+  .pc.w { color: #fff; -webkit-text-stroke: 1.4px #222; text-shadow: 0 2px 2px rgba(0, 0, 0, .25); }
+  .pc.b { color: #1c1b19; text-shadow: 0 2px 2px rgba(0, 0, 0, .25); }
+  .coord { position: absolute; font-size: 11px; font-weight: 600; pointer-events: none; }
+  .coord.f { right: 4px; bottom: 2px; } .coord.r { left: 4px; top: 2px; }
+  .sq.l .coord { color: var(--dark); } .sq.d .coord { color: var(--light); }
+  #promo { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+           background: rgba(0, 0, 0, .35); border-radius: 6px; }
+  #promo div { display: flex; gap: 6px; background: var(--panel); padding: 10px; border-radius: 8px; }
+  #promo button { font-size: 44px; width: 64px; height: 64px; border: 1px solid var(--line); border-radius: 6px;
+                  background: var(--light); cursor: pointer; font-family: "Apple Symbols", serif; color: #fff;
+                  -webkit-text-stroke: 1.2px #222; }
+  aside { width: 300px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  h1 { font-size: 17px; margin: 0 0 4px; } .sub { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+  label { display: block; font-size: 12.5px; color: var(--muted); margin: 12px 0 4px; }
+  select, button.b { font: inherit; width: 100%; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--line);
+                     background: var(--bg); color: var(--ink); }
+  .row { display: flex; gap: 8px; margin-top: 14px; } .row button.b { cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  #status { margin-top: 16px; padding: 10px 12px; border-radius: 8px; background: var(--bg); min-height: 42px; }
+  #think { color: var(--muted); font-size: 13px; margin-top: 8px; min-height: 38px; }
+  .bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 6px 0 2px; gap: 2px; }
+  .bar span:nth-child(1) { background: #f0efec; border: 1px solid #b9b8b2; }
+  .bar span:nth-child(2) { background: #a3a29b; } .bar span:nth-child(3) { background: #3a3936; }
+  #moves { margin-top: 14px; max-height: 240px; overflow: auto; font: 13px/1.6 ui-monospace, Menlo, monospace;
+           display: grid; grid-template-columns: 34px 1fr 1fr; }
+  #moves .n { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <div class="boardwrap">
+    <div id="board"></div>
+    <div id="promo"><div></div></div>
+  </div>
+  <aside>
+    <h1>Gambit bot</h1>
+    <p class="sub">Trained only on human Lichess games, built to play aggressive chess.</p>
+    <label for="model">Model</label><select id="model"></select>
+    <label for="sims">Strength (search per move)</label>
+    <select id="sims">
+      <option value="1">Network only (instant, ~2,350)</option>
+      <option value="100">100 simulations (~0.5 s)</option>
+      <option value="400" selected>400 simulations (~2 s, ~3,180)</option>
+      <option value="800">800 simulations (~4 s)</option>
+    </select>
+    <label for="color">You play</label>
+    <select id="color"><option value="w">White</option><option value="b">Black</option></select>
+    <div class="row">
+      <button class="b primary" id="new">New game</button>
+      <button class="b" id="undo">Take back</button>
+      <button class="b" id="flip">Flip</button>
+    </div>
+    <div id="status"></div>
+    <div id="think"></div>
+    <div id="moves"></div>
+  </aside>
+</main>
+<script>
+const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+const $ = id => document.getElementById(id);
+let st = null, sel = null, flipped = false, busy = false, lastMove = null, human = "w";
+
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json" },
+                                body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+
+function parseFen(fen) {
+  const [rows, turn] = fen.split(" "), sq = {};
+  rows.split("/").forEach((row, i) => {
+    let f = 0;
+    for (const c of row) {
+      if (/\d/.test(c)) { f += +c; continue; }
+      sq["abcdefgh"[f] + (8 - i)] = c; f++;
+    }
+  });
+  return { sq, turn };
+}
+
+function render() {
+  const { sq, turn } = parseFen(st.fen), el = $("board");
+  el.innerHTML = "";
+  const files = "abcdefgh", ranks = "87654321";
+  const from = sel, targets = sel ? st.legal.filter(m => m.startsWith(sel)).map(m => m.slice(2, 4)) : [];
+  let kingInCheck = null;
+  if (st.check) for (const [s, p] of Object.entries(sq)) if (p === (turn === "w" ? "K" : "k")) kingInCheck = s;
+  for (let i = 0; i < 64; i++) {
+    const r = flipped ? 7 - Math.floor(i / 8) : Math.floor(i / 8), f = flipped ? 7 - (i % 8) : i % 8;
+    const name = files[f] + ranks[r], d = document.createElement("div");
+    d.className = "sq " + ((r + f) % 2 ? "d" : "l");
+    if (lastMove && (lastMove.slice(0, 2) === name || lastMove.slice(2, 4) === name)) d.classList.add("last");
+    if (name === from) d.classList.add("sel");
+    if (name === kingInCheck) d.classList.add("check");
+    const p = sq[name];
+    if (p) {
+      const s = document.createElement("span");
+      s.className = "pc " + (p === p.toUpperCase() ? "w" : "b");
+      s.textContent = GLYPH[p.toLowerCase()] + "︎";
+      d.appendChild(s);
+    }
+    if (targets.includes(name)) { const t = document.createElement("span"); t.className = p ? "ring" : "dot"; d.appendChild(t); }
+    if (i % 8 === 0) { const c = document.createElement("span"); c.className = "coord r"; c.textContent = ranks[r]; d.appendChild(c); }
+    if (Math.floor(i / 8) === 7) { const c = document.createElement("span"); c.className = "coord f"; c.textContent = files[f]; d.appendChild(c); }
+    d.onclick = () => click(name, p);
+    el.appendChild(d);
+  }
+  const mv = $("moves"); mv.innerHTML = "";
+  st.san.forEach((s, i) => {
+    if (i % 2 === 0) mv.insertAdjacentHTML("beforeend", `<span class="n">${i / 2 + 1}.</span>`);
+    mv.insertAdjacentHTML("beforeend", `<span>${s}</span>`);
+  });
+  mv.scrollTop = mv.scrollHeight;
+  const myTurn = turn === human;
+  $("status").textContent = st.over
+    ? `Game over: ${st.over} (${st.result}). ${resultText()}`
+    : busy ? "Bot is thinking…" : myTurn ? `Your move${st.check ? " — you're in check" : ""}.` : "Bot to move.";
+}
+
+function resultText() {
+  if (st.result === "1/2-1/2") return "Draw.";
+  const whiteWon = st.result === "1-0";
+  return (whiteWon === (human === "w")) ? "You won!" : "The bot won.";
+}
+
+function click(name, piece) {
+  if (busy || st.over || parseFen(st.fen).turn !== human) return;
+  const mine = piece && (piece === piece.toUpperCase()) === (human === "w");
+  if (sel) {
+    const cands = st.legal.filter(m => m.startsWith(sel + name));
+    if (cands.length === 1) return play(cands[0]);
+    if (cands.length > 1) return askPromotion(cands);
+  }
+  sel = mine && name !== sel ? name : null;
+  render();
+}
+
+function askPromotion(cands) {
+  const box = $("promo"), inner = box.firstElementChild;
+  inner.innerHTML = "";
+  for (const p of ["q", "r", "b", "n"]) {
+    const b = document.createElement("button");
+    b.textContent = GLYPH[p] + "︎";
+    if (human === "b") { b.style.color = "#1c1b19"; b.style.webkitTextStroke = "0"; }
+    b.onclick = () => { box.style.display = "none"; play(cands.find(m => m.endsWith(p))); };
+    inner.appendChild(b);
+  }
+  box.style.display = "flex";
+}
+
+async function play(uci) {
+  sel = null;
+  st = await api("/api/state", { moves: [...st.moves, uci] });
+  lastMove = uci;
+  render();
+  await botMove();
+}
+
+async function botMove() {
+  if (st.over || parseFen(st.fen).turn === human) return;
+  busy = true; render();
+  try {
+    const r = await api("/api/bot", { moves: st.moves, model: $("model").value, sims: +$("sims").value });
+    st = r; lastMove = r.bot.move;
+    const [w, d, l] = r.bot.wdl, pct = x => Math.round(x * 100);
+    const vis = r.bot.visits ? `Considered ${r.bot.visits.map(([s, n]) => `${s} (${n})`).join(", ")}. ` : "";
+    $("think").innerHTML = `${vis}${r.bot.seconds}s.<div class="bar"><span style="flex:${w}"></span><span style="flex:${d}"></span>` +
+      `<span style="flex:${l}"></span></div>Bot's view before its move: wins ${pct(w)}%, draws ${pct(d)}%, loses ${pct(l)}%`;
+  } catch (e) { $("think").textContent = "Error: " + e.message; }
+  busy = false; render();
+}
+
+async function newGame() {
+  human = $("color").value; flipped = human === "b"; sel = null; lastMove = null;
+  $("think").textContent = "";
+  st = await api("/api/state", { moves: [] });
+  render();
+  await botMove();
+}
+
+$("new").onclick = newGame;
+$("flip").onclick = () => { flipped = !flipped; render(); };
+$("undo").onclick = async () => {
+  if (busy || !st.moves.length) return;
+  let m = st.moves.slice(0, -1);
+  if (m.length && (m.length % 2 === 0) !== (human === "w")) m = m.slice(0, -1);  // back to your turn
+  st = await api("/api/state", { moves: m }); sel = null; lastMove = m[m.length - 1] || null; render();
+  await botMove();
+};
+document.addEventListener("keydown", e => { if (e.key === "Escape") { $("promo").style.display = "none"; sel = null; render(); } });
+
+(async () => {
+  const models = await api("/api/models");
+  $("model").innerHTML = models.map(m => `<option value="${m.name}" title="${m.desc}">${m.name} — ${m.desc}</option>`).join("");
+  await newGame();
+})();
+</script>
+</body>
+</html>

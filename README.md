@@ -55,6 +55,18 @@ cd src && python match.py --a ../gambit-r3b.pt --b stockfish:2500 --val <val sha
   --reuse-a 1 --cpuct-a 1.0 --rep-a 1 --out result.json
 ```
 
+## Play against it
+
+A small local web app (`play/`) runs the bot with the tuned search, on Apple's GPU (MPS), CUDA or CPU:
+
+```bash
+gh release download ft-r3b --repo ahdrage/gambit-chess-bot   # or r3b; saves gambit-<name>.pt in the repo root
+python play/server.py                                         # then open http://localhost:8765
+```
+
+Pick the model, how much it searches per move (400 simulations take about 2 s on an M-series Mac), and your colour.
+The page shows what the bot considered and its win/draw/loss estimate.
+
 ## Ground rules
 
 - **Clean-room.** No source code of any open-source chess engine was read. The design comes from general ML and chess
