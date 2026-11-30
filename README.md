@@ -32,8 +32,8 @@ Stockfish's own scale, not human (FIDE or Lichess) ratings. The scale looks comp
 Our side searches a fixed number of simulations on an A100 rather than a fixed time per move.
 <!-- elo-history:end -->
 
-Ongoing: r3 (r2 continued on 15 months of games it has never seen) and its evaluation with the improved search; see
-[PROGRESS.md](PROGRESS.md) for the live numbers.
+Ongoing: r3b (r2 continued for 120k steps on 16 months of Lichess games it has never seen) finished on 30 Nov at
+puzzle Elo 2,000 (r2: 1,975); its Stockfish matches with the tuned search are running, see [PROGRESS.md](PROGRESS.md).
 
 ## Weights
 
@@ -49,7 +49,7 @@ gh release download r2-final --repo ahdrage/gambit-chess-bot   # gambit-r2-final
 cd src && python match.py --a ../gambit-r2-final.pt --b stockfish:2500 --val <val shard> --sims 400 --out result.json
 ```
 
-r3 will be added as a release when it finishes.
+r3b will be added as a release once its matches finish.
 
 ## Ground rules
 

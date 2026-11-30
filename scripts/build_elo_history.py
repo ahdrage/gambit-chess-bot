@@ -25,9 +25,9 @@ MILESTONES = [
     ("r2 final", "236M positions", "r2-final", {"ns": NS, "s400": lambda f, d: f == "sf2900-s400-aggressive.json"}),
     ("r2 final", "+ tuned search", "r2-final",
      {"s400": lambda f, d: f in ("sf2900-s400-tuned.json", "sf3190-s400-tuned.json")}),
-    ("r3", "482M positions", "r3", {"ns": NS, "s400": lambda f, d: d["sims"] == 400 and "-best" in f}),
+    ("r3b", "359M positions", "r3b", {"ns": NS, "s400": lambda f, d: d["sims"] == 400 and "-best" in f}),
 ]
-FULL = {"r2-final": "sffull-s400-tuned.json", "r3": "sffull-s400-best.json"}
+FULL = {"r2-final": "sffull-s400-tuned.json", "r3b": "sffull-s400-best.json"}
 
 SERIES = [  # fixed categorical order: slot 1 blue, slot 2 orange, slot 3 aqua
     ("s400", "Search, 400 simulations", {"light": "#2a78d6", "dark": "#3987e5"}),

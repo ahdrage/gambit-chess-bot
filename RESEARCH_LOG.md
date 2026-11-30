@@ -415,3 +415,20 @@ busy whether or not the local machine is awake. Relaunching r3b with it (`script
 request, so that r3b and its evaluation can finish. **Third A100** assigned at 21:07 UTC. r3b started 21:09 UTC with
 the kernel keep-alive running (`colab status` shows BUSY). Expected end: about 02:30 UTC on 30 Nov. The VM's 24-hour
 limit is 21:07 UTC on 30 Nov.
+
+## 2026-11-30 01:25 UTC: r3b finished
+
+r3b (r2-final continued for 120k steps at lr 1e-4 → 2e-5 on 16 months of Lichess games, 2022-08 to 2023-11, that r2 never
+saw) finished in 4 h 16 min on the third A100. Every checkpoint was copied to the Mac as it was written.
+
+| model | puzzle Elo | policy CE | top-1 | value CE |
+|---|---|---|---|---|
+| r2-final | 1,975 | 1.2003 | 58.76% | 0.8439 |
+| r3b, 20k steps | 1,935 | 1.2271 | 58.12% | 0.8519 |
+| r3b, 60k steps | 2,000 | 1.2147 | 58.37% | 0.8507 |
+| r3b, final (120k) | 2,000 | 1.1932 | 58.95% | 0.8450 |
+
+The first 20k steps lost ground (the new months are a different, lower-rated mix than the Elite set and warm restarts
+cost a little), then the model recovered and ended slightly ahead of r2 on policy and puzzles, level on value. First
+match: r3b vs r2 without search, 51.5% (+10, 95% CI −28 to +49, 38% draws) over 200 games. That is a small gain at best;
+the Stockfish ladder with the tuned search, already running on the VM, will settle whether r3b replaces r2.
