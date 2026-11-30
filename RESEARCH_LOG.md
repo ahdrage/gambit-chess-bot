@@ -465,3 +465,21 @@ style difference is clearest against human-like opponents.
 
 Released: [r3b](https://github.com/ahdrage/gambit-chess-bot/releases/tag/r3b) (strongest) and
 [ft-r3b](https://github.com/ahdrage/gambit-chess-bot/releases/tag/ft-r3b) (same strength, more sacrificial).
+
+## 2026-11-30: plan for the last ~58 units (r4)
+
+Balance 118.9, floor 61.0 (85% of the starting 406.89). One more run on unseen data, since that is what gave r3b
+its +58, and the matches move off the A100: last round's match queue cost ~52 units because CPU-bound Stockfish games
+ran at the A100's 8.16 units/h. An L4 costs 2.33 units/h.
+
+- **r4 (A100, ~31 units)**: init ft-r3b (as strong as r3b with search, more sacrificial), Elite 2022-07 back to
+  2021-04 (16 months no model has seen), 100k steps, lr 1e-4 → 2e-5, ft-r3b's style weights (sacrifices ×3.0,
+  gambits ×2.5, draws 0.5, losses 0.35). `scripts/start_r4.sh`, launched by `scripts/launch_r4.sh`.
+- **Matches (L4, ~15 units, capped at 6.5 h of new starts)**: r4 vs r3b and vs ft-r3b with search, Stockfish 3190 /
+  2900 / full at 400 sims, no-search points vs 2100 and 2500, then 800 sims vs full Stockfish. `scripts/eval_r4.sh`.
+- **Handoff** (`scripts/handoff_r4.sh`, local): when r4's final checkpoint is on the Mac, stop the A100, start an L4,
+  upload r4 in 40 MB chunks (the upload API rejects 156 MB files), fetch r3b and ft-r3b from their releases with
+  SHA-256 checks, run the queue, copy results back, stop the L4. If the Mac is asleep when training ends, the A100
+  releases itself after 45 minutes.
+
+Expected total ~46 units. The budget watchdog stays at 61.0.
