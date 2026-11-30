@@ -33,8 +33,10 @@ Stockfish's own scale, not human (FIDE or Lichess) ratings. The scale looks comp
 Our side searches a fixed number of simulations on an A100 rather than a fixed time per move.
 <!-- elo-history:end -->
 
-Ongoing: r3b (r2 continued for 120k steps on 16 months of Lichess games it has never seen) finished on 30 Nov at
-puzzle Elo 2,000 (r2: 1,975); its Stockfish matches with the tuned search are running, see [PROGRESS.md](PROGRESS.md).
+Latest: **r3b** (r2 continued on 16 months of Lichess games it had never seen) is the strongest model: about 3,180 on
+Stockfish's scale with 400-sim search, +58 Elo over r2 head to head, and 31.5% against full-strength Stockfish 16 with
+800 sims. Its style fine-tune **ft-r3b** plays as strongly with search and sacrifices about 20% more often against r3b.
+Note the time difference: Stockfish gets 0.1 s/move; our 400-sim search takes about 3.9 s/move on an A100.
 
 ## Weights
 
@@ -42,15 +44,16 @@ Model weights are published as GitHub releases (too big for git):
 
 | release | model | puzzle Elo | strength |
 |---|---|---|---|
+| [r3b](https://github.com/ahdrage/gambit-chess-bot/releases/tag/r3b) | 39M, 359M positions | 2,000 | 3,178 ± 55 vs Stockfish 16 with 400-sim tuned search; +58 Elo vs r2 |
+| [ft-r3b](https://github.com/ahdrage/gambit-chess-bot/releases/tag/ft-r3b) | r3b + 30k-step style fine-tune | 2,045 | level with r3b with search (−9 ± 39); ~20% more sacrifices vs r3b |
 | [r2-final](https://github.com/ahdrage/gambit-chess-bot/releases/tag/r2-final) | 39M, 236M positions | 1,975 | 64.5% (+104) vs Stockfish 2900 with 400-sim search |
 | [ft-gambit](https://github.com/ahdrage/gambit-chess-bot/releases/tag/ft-gambit) | r2 + 60k-step gambit fine-tune (style variant) | 1,950 | 113 Elo below r2 with search; 40% more sacrifices per game |
 
 ```bash
-gh release download r2-final --repo ahdrage/gambit-chess-bot   # gambit-r2-final.pt, 156 MB
-cd src && python match.py --a ../gambit-r2-final.pt --b stockfish:2500 --val <val shard> --sims 400 --out result.json
+gh release download r3b --repo ahdrage/gambit-chess-bot   # gambit-r3b.pt, 156 MB
+cd src && python match.py --a ../gambit-r3b.pt --b stockfish:2500 --val <val shard> --sims 400 \
+  --reuse-a 1 --cpuct-a 1.0 --rep-a 1 --out result.json
 ```
-
-r3b will be added as a release once its matches finish.
 
 ## Ground rules
 

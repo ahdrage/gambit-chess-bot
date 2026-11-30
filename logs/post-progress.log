@@ -1,0 +1,18 @@
+21:10 waiting for r3b
+01:25 r3b done: {"t": 1796001903.7375848, "step": 120000, "positions": 122880000, "kind": "eval", "pce": 1.1931556298828125, "vce": 0.8449972631835938, "top1": 0.5895, "vacc": 0.6049, "puzzle_solve": 0.60030943785456
+01:25 r3b vs r2 no search: 0.515 10 [-28, 49] draws 0.38
+02:33 r3b vs r2 160 sims: 0.583 58 [17, 100] draws 0.275
+02:38 ft-r3b exit 0: {"t": 1796006332.3595192, "step": 30000, "positions": 30720000, "kind": "eval", "pce": 1.1926208203125, "vce": 0.8461906567382812, "top1": 0.59111, "vacc": 0.60
+02:39 ft-r3b vs r3b no search: 0.557 40 [1, 81] draws 0.325
+03:28 ft-r3b vs r3b 160 sims: 0.487 -9 [-47, 30] draws 0.365
+03:28 Stockfish ladder (CPU quiet)
+04:09 r3b vs SF 3190: 0.6 70 [26, 117] draws 0.56
+04:48 r3b vs SF full: 0.27 -173 [-228, -125] draws 0.44
+05:27 r3b vs SF 2900: 0.715 160 [111, 216] draws 0.43
+05:28 r3b no search vs SF 2100: 0.75 191 [132, 262] draws 0.26
+05:29 r3b no search vs SF 2500: 0.385 -81 [-141, -26] draws 0.33
+06:12 ft-r3b vs SF 3190: 0.59 63 [21, 107] draws 0.6
+06:17 bench 400: {"ckpt": "/content/runs/r3b/ckpt_final.pt", "sims": 400, "extra": ["rep"], "moves": 40, "sec_per_move_mean": 3.8502887070178984, "sec_per_move_median": 3.8539865016937256}
+06:28 bench 800: {"ckpt": "/content/runs/r3b/ckpt_final.pt", "sims": 800, "extra": ["rep"], "moves": 40, "sec_per_move_mean": 8.04391268491745, "sec_per_move_median": 8.069732427597046}
+07:49 r3b 800 vs SF full: 0.315 -135 [-193, -83] draws 0.39
+07:49 POST_DONE

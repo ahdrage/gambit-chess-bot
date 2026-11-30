@@ -432,3 +432,36 @@ The first 20k steps lost ground (the new months are a different, lower-rated mix
 cost a little), then the model recovered and ended slightly ahead of r2 on policy and puzzles, level on value. First
 match: r3b vs r2 without search, 51.5% (+10, 95% CI −28 to +49, 38% draws) over 200 games. That is a small gain at best;
 the Stockfish ladder with the tuned search, already running on the VM, will settle whether r3b replaces r2.
+
+## 2026-11-30 07:49 UTC: r3b evaluation queue finished; r3b and ft-r3b released
+
+The whole queue ran on the VM unattended (post_r3b.sh), and the local finisher then copied the results and stopped the
+VM. Spend for r3b + its evaluation: about 88 units (balance 206.8 → 118.9). 58 units remain above the 85% floor.
+
+**r3b vs r2** (200 games, net vs net): 51.5% without search (+10, CI −28 to +49), **58.3% with 160 sims (+58, CI +17
+to +100)**. The new data helps more with search than the raw policy suggests, plausibly through the value head.
+
+**r3b vs Stockfish 16** (100 games each, tuned search = tree reuse + c_puct 1.0 + repetition-aware):
+
+| opponent | r3b 400 sims | r2 400 sims tuned |
+|---|---|---|
+| UCI_Elo 2900 | 71.5% (43% draws) | 64.5% |
+| UCI_Elo 3190 | 60.0% (56% draws) | 57.5% |
+| full strength | 27.0% (5 W / 44 D / 51 L) | 25.5% (5 W / 41 D) |
+| full strength, 800 sims | 31.5% (12 W / 39 D / 49 L) | – |
+
+Network alone: 75.0% vs 2100, 38.5% vs 2500. Fitted ratings: **3,178 ± 55** with 400-sim search (r2 tuned 3,137),
+**2,364 ± 57** network alone (r2 2,302). Doubling to 800 sims adds about +38 Elo against full Stockfish.
+
+Speed: 3.85 s/move at 400 sims and 8.04 s/move at 800 sims on an A100, one game at a time. Stockfish gets 0.1 s/move,
+so these ratings are at a large time advantage for us; the ladder measures strength per decision, not per second.
+
+**ft-r3b** (r3b + 30k steps with sacrifices ×3.0, gambits ×2.5, draws 0.5, losses 0.35): 55.8% vs r3b without search
+(+40, CI +1 to +81), 48.8% with 160 sims (−9, CI −47 to +30), puzzle Elo 2,045, 59% vs Stockfish 3190 (r3b 60%).
+Sacrifices per game vs r3b: 0.96 vs 0.79 with search, 0.80 vs 0.72 without. Unlike ft-gambit (−113 with search), this
+fine-tune is free in strength. The shorter run, the lower learning rate and starting from a model already trained on
+the same mix are the likely reasons. Against Stockfish the extra sacrifices did not show (0.60 vs 0.70 per game), so the
+style difference is clearest against human-like opponents.
+
+Released: [r3b](https://github.com/ahdrage/gambit-chess-bot/releases/tag/r3b) (strongest) and
+[ft-r3b](https://github.com/ahdrage/gambit-chess-bot/releases/tag/ft-r3b) (same strength, more sacrificial).
