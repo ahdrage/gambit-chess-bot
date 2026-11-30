@@ -483,3 +483,32 @@ ran at the A100's 8.16 units/h. An L4 costs 2.33 units/h.
   releases itself after 45 minutes.
 
 Expected total ~46 units. The budget watchdog stays at 61.0.
+
+## 2026-11-30: literature check, other approaches worth trying
+
+Read papers and write-ups only (no source code). What they suggest for this project, ranked by expected Elo per
+compute unit, with what our model already does:
+
+| idea | evidence | we have it? | cost | verdict |
+|---|---|---|---|---|
+| **Board history as input** (last 7 positions) | Chessformer/Maia-3 ablation: top-1 54.0% → 55.4% with 7 past positions, no gain from 31 | no: one position + castling, en passant, halfmove clock | shards rebuilt with history; model warm-started with zero-initialised extra input embeddings, then ~100k+ steps | biggest known gap; next budget |
+| **Board-dependent attention bias** (GAB: a small network mixes a few bias templates per head from the current board) | Chessformer: static learned bias +40 Elo, GAB +83 Elo over absolute encoding (≈ +43 over static) in Leela distillation; Lc0's similar "smolgen" reported as worth ~50% more model size | static learned bias only | ~5–10% more FLOPs; warm start possible (zero-initialised so it begins equal to the current model) | second; next budget |
+| **Checkpoint averaging (SWA)** | Chessformer: "incrementally boosted performance" (no numbers) | no | free: average r4's last checkpoints, one match to test | worth testing now |
+| **Reanalyse / search distillation**: run our search on stored human positions and train the policy on the visit distribution | MuZero Unplugged: works fully offline; improved targets as the network improves | no | search on millions of positions: A100-hours | promising but too expensive for the remaining budget |
+| **Gumbel root search** (sequential halving) | Danihelka et al. 2022: big gains with very few simulations (≤16), parity at many | no | code only | small at 400 sims; skip for play |
+| **Auxiliary targets** (future moves, KataGo-style) | KataGo: auxiliary policy targets from future moves help training; no chess numbers | no | small head + retrain | maybe, with the next retrain |
+| **Rating weighting instead of filtering** | "Tracking vs Deciding" (2026): weighting by rating beats dropping low-rated games for sequence models | yes (rating-weighted loss, Elite data) | – | done |
+| **Bigger model** | Chessformer/Maia-3 and DeepMind's searchless paper: steady gains with size | 39M | many A100-hours | not with this budget |
+| **Engine-labelled data** (Stockfish action values) | DeepMind 2024: 270M model, Lichess blitz 2895 without search | – | – | excluded: breaks our human-games-only rule |
+| **Self-play RL** | AlphaZero/Lc0 | – | far above budget | excluded |
+
+Takeaway: the two largest known gains are architectural (history input, board-dependent attention bias) and need a
+retrain of roughly one r3b-sized run each, which does not fit the ~12 units left after r4. Checkpoint averaging fits.
+Endgame tablebases (exact solved results for ≤5 pieces) would help search in endgames but are a rules question, since
+they are not human data.
+
+Sources: Chessformer (arXiv 2605.19091), Monroe & Chalmers, Mastering Chess with a Transformer Model (arXiv 2409.12272),
+Lc0 blog "Transformer Progress" (Feb 2024), Ruoss et al., Grandmaster-Level Chess Without Search (arXiv 2402.04494),
+Li & Jiang, Tracking vs. Deciding (arXiv 2603.29761), Schrittwieser et al., MuZero Unplugged (arXiv 2104.06294),
+Danihelka et al., Policy Improvement by Planning with Gumbel (ICLR 2022), Wu, Accelerating Self-Play Learning in Go
+(arXiv 1902.10565), Zhang et al., ALLIE (ICLR 2025).
