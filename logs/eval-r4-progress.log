@@ -1,0 +1,5 @@
+13:29 start: 12 CPUs, 10 engine workers, NVIDIA L4
+14:25 r4 vs r3b 160 sims: 0.475 -17 [-59, 24] draws 0.26
+14:25 r4 vs r3b no search: 0.412 -61 [-100, -25] draws 0.405
+15:19 r4 vs ft-r3b 160 sims: 0.415 -60 [-102, -19] draws 0.29
+16:01 r4 vs SF 3190: 0.54 28 [-20, 77] draws 0.5

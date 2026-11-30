@@ -521,3 +521,27 @@ on the Mac (`scripts/ship_swa_r4.sh`), uploaded to the L4 in chunks with a SHA-2
 
 **Correction (2026-11-30, 11:40 UTC):** `train.py` keeps a named checkpoint only every second `--ckpt-every` (every
 40k steps here), so r4 has no 60k checkpoint. The averaging test now uses the mean of r4 at 80k and the final 100k.
+
+## r4 results (2026-11-30)
+
+r4 = ft-r3b continued for 100k steps on 16 months of 2021-04 to 2022-07 Lichess games (lr 1e-4 to 2e-5).
+Final eval: val loss 1.211 (ft-r3b 1.193), top-1 58.6% (59.1%), puzzle Elo 2030 (2045; r3b 2000).
+
+| match (L4) | games | r4 score | Elo diff (95% interval) |
+|---|---|---|---|
+| r4 vs r3b, 160 sims, tuned search | 200 | 47.5% | −17 (−59, +24) |
+| r4 vs r3b, network only | 200 | 41.2% | −61 (−100, −25) |
+| r4 vs ft-r3b, 160 sims | 200 | 41.5% | −60 (−102, −19) |
+| r4 vs Stockfish 3190, 400 sims | 100 | 54.0% | +28 (−20, +77) |
+
+**Verdict: r4 is not an improvement and is not released.** The network alone is clearly weaker than r3b, and with
+search it is level with r3b at best and below ft-r3b. In the single Stockfish match it scored 54% against the level where r3b
+scored 60% (100 games each, so not significant on its own, but pointing the same way). Likely cause: the restart at lr 1e-4
+pulled the model away from ft-r3b and older (2021–22) games did not make up for it; the elite val set is also from
+2025, but the head-to-head results do not depend on that.
+
+**Lost results.** The Claude Code session on the Mac restarted twice during the evaluation. Background jobs started
+from it (the kernel keep-alive, the result watcher and the budget watchdog) died with it, Colab reclaimed the idle L4
+around 18:10 UTC, and the Stockfish 2900 / full-strength matches it had finished were never copied off. Lesson:
+start keep-alives and watchers detached (`nohup`), and have the VM push its own results. The checkpoint-averaging test
+(mean of r4 at 80k and 100k vs r4) is being rerun on the Mac's GPU instead, at no compute cost.
