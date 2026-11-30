@@ -1,0 +1,1 @@
+{"ckpt": "/content/runs/r3b/ckpt_final.pt", "sims": 400, "extra": ["rep"], "moves": 40, "sec_per_move_mean": 3.8502887070178984, "sec_per_move_median": 3.8539865016937256}
