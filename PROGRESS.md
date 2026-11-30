@@ -1,10 +1,10 @@
 # Progress (auto-generated)
 
-Updated 2026-11-30 05:22 UTC by `scripts/build_progress_md.py`. The narrative, decisions and interpretation are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
+Updated 2026-11-30 05:52 UTC by `scripts/build_progress_md.py`. The narrative, decisions and interpretation are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
 
 ## Compute
 
-- Spent **266.9** of the 284.8 unit budget (94%), balance 139.96 at 2026-11-30 05:21 UTC; current burn 8.16 units/h.
+- Spent **271.0** of the 284.8 unit budget (95%), balance 135.88 at 2026-11-30 05:51 UTC; current burn 8.16 units/h.
 
 ## Training runs
 
@@ -138,6 +138,9 @@ Stockfish 16 is used only as an opponent binary (UCI_LimitStrength, 0.1 s/move);
 
 | time (UTC) | A | B | games | A score | Elo A−B (95% CI) | draws | A sacrifices/game | A early deficit |
 |---|---|---|---|---|---|---|---|---|
+| 2026-11-30 05:29 | r3b no search | Stockfish 2500 | 100 | 38.5% | -81 (-141, -26) | 33% | 1.17 | 22% |
+| 2026-11-30 05:28 | r3b no search | Stockfish 2100 | 100 | 75.0% | +191 (+132, +262) | 26% | 0.48 | 14% |
+| 2026-11-30 05:27 | r3b tuned 400 | Stockfish 2900 | 100 | 71.5% | +160 (+111, +216) | 43% | 0.49 | 23% |
 | 2026-11-30 04:48 | r3b tuned 400 | Stockfish full | 100 | 27.0% | -173 (-228, -125) | 44% | 1.13 | 29% |
 | 2026-11-30 04:09 | r3b tuned 400 | Stockfish 3190 | 100 | 60.0% | +70 (+26, +117) | 56% | 0.70 | 22% |
 | 2026-11-30 03:28 | ft-r3b tuned 160 | r3b tuned 160 | 200 | 48.8% | -9 (-47, +30) | 36% | 0.96 | 24% |

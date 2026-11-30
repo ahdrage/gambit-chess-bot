@@ -1,0 +1,55 @@
+{
+ "games": 100,
+ "score_a": 0.385,
+ "elo_a_minus_b": -81.36575450676642,
+ "elo_ci": [
+  -140.60959823760598,
+  -26.466884330174565
+ ],
+ "draw_rate": 0.33,
+ "avg_plies": 109.77,
+ "style": {
+  "a": {
+   "sacs_per_game": 1.17,
+   "early_deficit_rate": 0.22,
+   "win_rate": 0.22,
+   "loss_rate": 0.45,
+   "mates_per_game": 0.22
+  },
+  "b": {
+   "sacs_per_game": 0.77,
+   "early_deficit_rate": 0.5,
+   "win_rate": 0.45,
+   "loss_rate": 0.22,
+   "mates_per_game": 0.45
+  }
+ },
+ "seconds": 75.67983651161194,
+ "a": "/content/runs/r3b/ckpt_final.pt",
+ "b": "stockfish:2500",
+ "sims": 1,
+ "sims_b": 1,
+ "style_a": "aggressive",
+ "style_b": "neutral",
+ "opts": {
+  "a": {
+   "c_puct": 1.5,
+   "fpu": -0.2,
+   "reuse": false,
+   "rep": false,
+   "ptemp": 1.0,
+   "adaptive": false
+  },
+  "b": {
+   "c_puct": 1.5,
+   "fpu": -0.2,
+   "reuse": false,
+   "rep": false,
+   "ptemp": 1.0,
+   "adaptive": false
+  }
+ },
+ "label_a": "r3b no search",
+ "label_b": "Stockfish 2500",
+ "time": "2026-11-30T05:29:43Z"
+}
