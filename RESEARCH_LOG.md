@@ -544,4 +544,5 @@ pulled the model away from ft-r3b and older (2021–22) games did not make up fo
 from it (the kernel keep-alive, the result watcher and the budget watchdog) died with it, Colab reclaimed the idle L4
 around 18:10 UTC, and the Stockfish 2900 / full-strength matches it had finished were never copied off. Lesson:
 start keep-alives and watchers detached (`nohup`), and have the VM push its own results. The checkpoint-averaging test
-(mean of r4 at 80k and 100k vs r4) is being rerun on the Mac's GPU instead, at no compute cost.
+(mean of r4 at 80k and 100k vs r4) was started on the Mac's GPU instead but stopped before it finished: with only two
+late checkpoints, r4 not released and no further training run in the budget, its result could not change anything.
