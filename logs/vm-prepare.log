@@ -15,3 +15,9 @@
 08:38:36 filtered 2021-12
 08:41:41 sharded 2022-01 [shards] DONE 39,987,175 positions in 294s; shards train=10 val=1
 08:45:27 filtered 2021-11
+08:46:50 sharded 2021-12 [shards] DONE 40,531,704 positions in 309s; shards train=10 val=1
+08:50:37 filtered 2021-10
+08:57:02 sharded 2021-11 [shards] DONE 83,074,058 positions in 611s; shards train=21 val=1
+09:00:41 filtered 2021-09
+09:07:11 sharded 2021-10 [shards] DONE 83,063,682 positions in 609s; shards train=21 val=1
+09:11:15 filtered 2021-08
