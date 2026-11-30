@@ -1,0 +1,55 @@
+{
+ "games": 100,
+ "score_a": 0.27,
+ "elo_a_minus_b": -172.78363838458742,
+ "elo_ci": [
+  -227.9149109880356,
+  -124.72041864257753
+ ],
+ "draw_rate": 0.44,
+ "avg_plies": 148.41,
+ "style": {
+  "a": {
+   "sacs_per_game": 1.13,
+   "early_deficit_rate": 0.29,
+   "win_rate": 0.05,
+   "loss_rate": 0.51,
+   "mates_per_game": 0.05
+  },
+  "b": {
+   "sacs_per_game": 0.4,
+   "early_deficit_rate": 0.19,
+   "win_rate": 0.51,
+   "loss_rate": 0.05,
+   "mates_per_game": 0.51
+  }
+ },
+ "seconds": 2315.8910710811615,
+ "a": "/content/runs/r3b/ckpt_final.pt",
+ "b": "stockfish:full",
+ "sims": 400,
+ "sims_b": 400,
+ "style_a": "aggressive",
+ "style_b": "neutral",
+ "opts": {
+  "a": {
+   "c_puct": 1.0,
+   "fpu": -0.2,
+   "reuse": true,
+   "rep": true,
+   "ptemp": 1.0,
+   "adaptive": false
+  },
+  "b": {
+   "c_puct": 1.5,
+   "fpu": -0.2,
+   "reuse": false,
+   "rep": false,
+   "ptemp": 1.0,
+   "adaptive": false
+  }
+ },
+ "label_a": "r3b tuned 400",
+ "label_b": "Stockfish full",
+ "time": "2026-11-30T04:48:16Z"
+}
